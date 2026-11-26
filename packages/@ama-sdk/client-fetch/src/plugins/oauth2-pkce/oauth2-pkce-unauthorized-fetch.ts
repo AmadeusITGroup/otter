@@ -49,9 +49,14 @@ export class OAuth2PkceUnauthorizedFetch implements FetchPlugin {
           return response;
         }
         replayed = true;
-        await this.tokenRenewer.invalidateAccessToken();
-        const authorization = await this.tokenRenewer.getAuthorizationHeaderValue();
-        return authorization ? this.replay(context, authorization) : response;
+        try {
+          await this.tokenRenewer.invalidateAccessToken();
+          const authorization = await this.tokenRenewer.getAuthorizationHeaderValue();
+          return authorization ? this.replay(context, authorization) : response;
+        } catch (error) {
+          context.logger?.warn('[SDK][Plug-in][OAuth2PkceUnauthorizedFetch] Failed to renew the access token', error);
+          return response;
+        }
       }
     };
   }

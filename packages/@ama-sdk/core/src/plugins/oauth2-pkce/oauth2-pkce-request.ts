@@ -21,8 +21,8 @@ import {
 export interface OAuth2PkceTransaction {
   /** Opaque value used to prevent CSRF attacks */
   state: string;
-  /** PKCE code verifier */
-  codeVerifier: string;
+  /** PKCE code verifier (undefined if PKCE is disabled) */
+  codeVerifier?: string;
   /** Application state to restore after the redirection */
   appState?: string;
 }
@@ -85,6 +85,14 @@ export interface OAuth2PkceRequestOptions {
    * @default (url) => window.location.assign(url)
    */
   navigate?: (url: string) => void | Promise<void>;
+  /**
+   * Enable the Proof Key for Code Exchange ({@link https://datatracker.ietf.org/doc/html/rfc7636|RFC 7636}) with the `S256` method.
+   * Warning: disabling PKCE is strongly discouraged, it is required for browser-based applications by
+   * {@link https://datatracker.ietf.org/doc/html/rfc9700#section-2.1.1|RFC 9700 §2.1.1}. It should only be disabled
+   * when the Authorization Server does not support it.
+   * @default true
+   */
+  pkce?: boolean;
   /**
    * Function used to send the requests to the token endpoint (authorization code exchange and token refresh).
    * The `basePath` of the request options is the token endpoint URL.
@@ -239,16 +247,22 @@ export class OAuth2PkceRequest implements RequestPlugin {
 
   private refreshToken(token: OAuth2Token & { refreshToken: string }) {
     this.pendingRefresh ||= this.exchangeToken({ grant_type: 'refresh_token', refresh_token: token.refreshToken }, token)
-      .catch(async () => {
-        await this.clearToken();
-        return undefined;
+      .catch(async (error: unknown) => {
+        // Only an invalid grant means that the refresh token can no longer be used (expired, revoked, etc.)
+        // see https://datatracker.ietf.org/doc/html/rfc6749#section-5.2
+        if (error instanceof OAuth2PkceError && error.error === 'invalid_grant') {
+          await this.clearToken();
+          return undefined;
+        }
+        // Keep the token set on transient failures (network, server errors, etc.) to retry the refresh on the next call
+        throw error;
       })
       .finally(() => this.pendingRefresh = undefined);
     return this.pendingRefresh;
   }
 
   /**
-   * Redirect the user to the Authorization Server to start the Authorization Code + PKCE flow
+   * Redirect the user to the Authorization Server to start the Authorization Code flow (with PKCE unless disabled)
    * @param options Options of the authorization request
    * @param options.appState Application state to retrieve once redirected back to the application
    * @param options.additionalParameters Additional parameters sent to the authorization endpoint
@@ -256,7 +270,7 @@ export class OAuth2PkceRequest implements RequestPlugin {
   public async login(options?: { appState?: string; additionalParameters?: Record<string, string> }) {
     const transaction: OAuth2PkceTransaction = {
       state: generateRandomString(32),
-      codeVerifier: generateCodeVerifier(),
+      codeVerifier: this.options.pkce === false ? undefined : generateCodeVerifier(),
       appState: options?.appState
     };
     await this.transactionStorage.setItem(this.transactionStorageKey, JSON.stringify(transaction));
@@ -269,8 +283,9 @@ export class OAuth2PkceRequest implements RequestPlugin {
       redirect_uri: this.options.redirectUri,
       ...(this.options.scope ? { scope: this.options.scope } : {}),
       state: transaction.state,
-      code_challenge: await generateCodeChallenge(transaction.codeVerifier),
-      code_challenge_method: 'S256'
+      ...(transaction.codeVerifier
+        ? { code_challenge: await generateCodeChallenge(transaction.codeVerifier), code_challenge_method: 'S256' }
+        : {})
     };
     Object.entries(parameters).forEach(([key, value]) => url.searchParams.set(key, value));
     await (this.options.navigate ? this.options.navigate(url.toString()) : window.location.assign(url.toString()));
@@ -313,14 +328,16 @@ export class OAuth2PkceRequest implements RequestPlugin {
       grant_type: 'authorization_code',
       code,
       redirect_uri: this.options.redirectUri,
-      code_verifier: transaction.codeVerifier
+      ...(transaction.codeVerifier ? { code_verifier: transaction.codeVerifier } : {})
     });
     return { appState: transaction.appState };
   }
 
   /**
-   * Retrieve a valid token set, refreshing it if expired and a refresh token is available
+   * Retrieve a valid token set, refreshing it if expired and a refresh token is available.
+   * The token set is removed only if the refresh token is rejected by the Authorization Server (`invalid_grant`).
    * @returns the token set or `undefined` if no valid token is available
+   * @throws {OAuth2PkceError} if the refresh failed for another reason (the token set is kept to retry on the next call)
    */
   public async getToken(): Promise<OAuth2Token | undefined> {
     const token = await this.readToken();
@@ -340,6 +357,7 @@ export class OAuth2PkceRequest implements RequestPlugin {
   /**
    * Retrieve the value of the authorization header
    * @returns the authorization header value or `undefined` if no valid token is available
+   * @throws {OAuth2PkceError} if the token refresh failed for another reason than an invalid grant
    */
   public async getAuthorizationHeaderValue(): Promise<string | undefined> {
     const token = await this.getToken();

@@ -57,6 +57,18 @@ describe('OAuth2 PKCE Unauthorized Fetch Plugin', () => {
     expect(fetchMock.mock.calls[0][1].headers.get('X-Auth')).toBe('Bearer new-access');
   });
 
+  it('should return the original response when the token renewal fails', async () => {
+    tokenRenewer.getAuthorizationHeaderValue.mockRejectedValue(new Error('refresh failed'));
+    const logger = { warn: jest.fn() };
+    const plugin = new OAuth2PkceUnauthorizedFetch(tokenRenewer);
+    const runner = plugin.load({ url: 'https://mgw.test.com', options: {}, fetchPlugins: [], logger } as any);
+    const unauthorized = { ok: false, status: 401 };
+
+    await expect(runner.transform(Promise.resolve(unauthorized as Response))).resolves.toBe(unauthorized);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(logger.warn).toHaveBeenCalled();
+  });
+
   it('should return the original response when the token cannot be renewed', async () => {
     tokenRenewer.getAuthorizationHeaderValue.mockResolvedValue(undefined);
     const plugin = new OAuth2PkceUnauthorizedFetch(tokenRenewer);

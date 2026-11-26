@@ -8,13 +8,18 @@ The plugin:
 - redirects the user to the Authorization Server with the PKCE `code_challenge` (`S256`) and a `state` (CSRF protection),
 - exchanges the authorization code for a token set once redirected back to the application,
 - adds the access token as `Bearer` in the `Authorization` header of each request,
-- renews the expired access token via the refresh token (if provided by the Authorization Server),
+- renews the expired access token via the refresh token (if provided by the Authorization Server); the token set is removed only if the refresh token is rejected (`invalid_grant`), other failures (network, server errors) reject the call and keep the token set to retry on the next call,
 - triggers a new authentication (frictionless thanks to SSO) when no valid token is available.
 
 > [!IMPORTANT]
 > The Backend For Frontend (BFF) pattern remains the preferred option. This plugin is intended for applications calling
 > a gateway able to verify access tokens obtained via Authorization Code + PKCE, with a single audience/scope.
 > Avoid requesting "super tokens" with all the rights of the application: keep the least privileges.
+
+> [!WARNING]
+> PKCE can be disabled with the `pkce: false` option, for Authorization Servers that do not support it.
+> This is strongly discouraged: PKCE is required for browser-based applications by [RFC 9700 §2.1.1](https://datatracker.ietf.org/doc/html/rfc9700#section-2.1.1)
+> as it protects against authorization code interception and injection. Only the `state` parameter is kept in this mode.
 
 ### Type of plugins
 
@@ -25,7 +30,7 @@ The plugin:
 The `tokenStorage` and `transactionStorage` options accept the standard [Web Storage API](https://developer.mozilla.org/docs/Web/API/Storage) (`getItem`, `setItem`, `removeItem`) or its asynchronous equivalent (`OAuth2Storage` type):
 
 - the browser `sessionStorage` / `localStorage`,
-- the NodeJS [Web Storage API](https://nodejs.org/api/globals.html#localstorage) (`sessionStorage`, and `localStorage` when NodeJS runs with `--localstorage-file`),
+- the NodeJS [Web Storage API](https://nodejs.org/api/globals.html#localstorage): `sessionStorage` is available by default from NodeJS 25 (NodeJS >= 22.4 requires the `--experimental-webstorage` flag), and `localStorage` also requires NodeJS to run with `--localstorage-file`,
 - `InMemoryStorage`, the in-memory implementation of the Web Storage API provided by this package,
 - any asynchronous key-value store exposing `getItem`, `setItem` and `removeItem` returning promises (IndexedDB wrapper, server-side store, etc.).
 

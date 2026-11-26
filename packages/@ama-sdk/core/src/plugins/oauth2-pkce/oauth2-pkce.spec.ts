@@ -286,6 +286,25 @@ describe('OAuth2 PKCE request plugin', () => {
     expect(readStoredToken(tokenStorage)).toBeNull();
   });
 
+  it.each([
+    ['a server error', () => Promise.resolve(tokenResponse({ error: 'temporarily_unavailable' }, 503))],
+    ['a network error', () => Promise.reject(new TypeError('Failed to fetch'))]
+  ])('should keep the token and reject the request when the refresh fails with %s', async (_, failingFetch) => {
+    const token = { accessToken: 'access', tokenType: 'Bearer', expiresAt: 0, refreshToken: 'refresh' };
+    const tokenStorage = new InMemoryStorage();
+    storeToken(tokenStorage, token);
+    const plugin = new OAuth2PkceRequest({ ...options, tokenStorage });
+    fetchMock.mockImplementationOnce(failingFetch);
+
+    await expect(plugin.load().transform(requestOptions)).rejects.toThrow();
+    expect(readStoredToken(tokenStorage)).toEqual(token);
+    expect(navigate).not.toHaveBeenCalled();
+
+    fetchMock.mockResolvedValueOnce(tokenResponse({ access_token: 'new-access', token_type: 'Bearer', expires_in: 60 }));
+
+    await expect(plugin.getAuthorizationHeaderValue()).resolves.toBe('Bearer new-access');
+  });
+
   it('should redirect to the login and reject the request when no token is available', async () => {
     const plugin = new OAuth2PkceRequest(options);
 
@@ -344,6 +363,27 @@ describe('OAuth2 PKCE request plugin', () => {
     }
     expect(Object.fromEntries(new URLSearchParams(fetchMock.mock.calls[0][1].body))).toEqual(expect.objectContaining({ grant_type: 'authorization_code' }));
     expect(Object.fromEntries(new URLSearchParams(fetchMock.mock.calls[1][1].body))).toEqual(expect.objectContaining({ grant_type: 'refresh_token' }));
+  });
+
+  it('should perform the Authorization Code flow without PKCE when disabled', async () => {
+    const plugin = new OAuth2PkceRequest({ ...options, pkce: false });
+    const callbackUrl = await loginAndGetCallbackUrl(plugin, '/my-page');
+    const authorizationParameters = new URL(navigate.mock.calls[0][0]).searchParams;
+
+    expect(authorizationParameters.has('code_challenge')).toBe(false);
+    expect(authorizationParameters.has('code_challenge_method')).toBe(false);
+    expect(authorizationParameters.get('state')).toBeTruthy();
+    expect(JSON.parse(transactionStorage.getItem(TRANSACTION_KEY)).codeVerifier).toBeUndefined();
+
+    fetchMock.mockResolvedValue(tokenResponse({ access_token: 'access', token_type: 'Bearer' }));
+
+    await expect(plugin.handleRedirectCallback(callbackUrl)).resolves.toEqual({ appState: '/my-page' });
+    expect(Object.fromEntries(new URLSearchParams(fetchMock.mock.calls[0][1].body))).toEqual({
+      client_id: 'my-client',
+      grant_type: 'authorization_code',
+      code: 'auth-code',
+      redirect_uri: options.redirectUri
+    });
   });
 
   it('should reject the token exchange when the custom token requester fails', async () => {
