@@ -155,8 +155,6 @@
     "undici@7.24.7": "^7.28.0",
     "undici@7.29.0": "7.30.1",
     "@jsverse/utils": "1.0.0-beta.5",
-    "@yarnpkg/cli": "4.18.0",
-    "@yarnpkg/core": "4.9.1",
     "dompurify": "^3.4.17"
   },
   "dependencies": {

@@ -192,6 +192,7 @@ describe('Create new otter project command', () => {
 
     const rootPackageJson = JSON.parse(await fs.readFile(path.join(inProjectPath, 'package.json'), 'utf8'));
     const resolutions = packageManager === 'yarn' ? rootPackageJson.resolutions : rootPackageJson.overrides;
+    expect(resolutions).not.toHaveProperty(['@yarnpkg/core']);
     const appPackageJson = JSON.parse(await fs.readFile(path.join(inProjectPath, 'apps', appName, 'package.json'), 'utf8'));
     // all otter dependencies in both package.json files must be pinned:
     [
