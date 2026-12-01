@@ -1,3 +1,6 @@
+import {
+  readFileSync,
+} from 'node:fs';
 import * as path from 'node:path';
 import {
   Tree,
@@ -46,7 +49,9 @@ describe('ng add eslint-config', () => {
     expect(updateEslintConfigMock).toHaveBeenCalledTimes(1);
 
     const packageJson = initialTree.readJson('package.json') as PackageJson;
-    expect(packageJson.devDependencies?.['eslint-plugin-sort-export-all']).toBe('~2.1.0');
+    const eslintConfigPackageJson = JSON.parse(readFileSync(path.join(__dirname, '..', '..', 'package.json'), { encoding: 'utf8' })) as PackageJson;
+    expect(packageJson.devDependencies?.['eslint-plugin-sort-export-all']).toBeDefined();
+    expect(packageJson.devDependencies?.['eslint-plugin-sort-export-all']).toBe(eslintConfigPackageJson.dependencies?.['eslint-plugin-sort-export-all']);
     expect(packageJson.scripts.harmonize).toBe('eslint "**/package.json" .yarnrc.yml --quiet --fix --no-error-on-unmatched-pattern');
     expect(packageJson.scripts.postinstall).toContain('yarn harmonize && yarn install --mode=skip-build');
   });
