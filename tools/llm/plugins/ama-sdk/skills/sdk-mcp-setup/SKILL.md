@@ -49,7 +49,7 @@ The server reads `sdkContext.packages` automatically, so both clients use the sa
   "mcpServers": {
     "sdk-context": {
       "command": "npx",
-      "args": ["-y", "-p", "@ama-sdk/mcp", "ama-sdk-mcp"]
+      "args": ["-y", "-p", "@ama-sdk/mcp", "ama-sdk-mcp-start"]
     }
   }
 }
@@ -63,7 +63,7 @@ The server reads `sdkContext.packages` automatically, so both clients use the sa
     "sdk-context": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "-p", "@ama-sdk/mcp", "ama-sdk-mcp"]
+      "args": ["-y", "-p", "@ama-sdk/mcp", "ama-sdk-mcp-start"]
     }
   }
 }
@@ -71,7 +71,7 @@ The server reads `sdkContext.packages` automatically, so both clients use the sa
 
 ### Alternative: pass packages on the command line
 
-If you can't edit `package.json`, list the SDKs after `--packages` instead (append to the `args` array): `["-y", "-p", "@ama-sdk/mcp", "ama-sdk-mcp", "--packages", "@my-scope/my-sdk", "@other-scope/other-sdk"]`. This has to be repeated in each client's config.
+If you can't edit `package.json`, list the SDKs after `--packages` instead (append to the `args` array): `["-y", "-p", "@ama-sdk/mcp", "ama-sdk-mcp-start", "--packages", "@my-scope/my-sdk", "@other-scope/other-sdk"]`. This has to be repeated in each client's config.
 
 ## Metrics (optional)
 
