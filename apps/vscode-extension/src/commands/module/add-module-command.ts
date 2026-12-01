@@ -14,18 +14,14 @@ import type {
 import type {
   NpmRegistryPackage,
   NPMRegistrySearchResponse,
-  OTTER_MODULE_KEYWORD as OTTER_MODULE_KEYWORD_TYPE,
-  OTTER_MODULE_SUPPORTED_SCOPES as OTTER_MODULE_SUPPORTED_SCOPES_TYPE,
+} from '@o3r/schematics';
+import {
+  OTTER_MODULE_KEYWORD,
+  OTTER_MODULE_SUPPORTED_SCOPES,
 } from '@o3r/schematics';
 import {
   getPackageScriptRunner,
 } from '../helpers';
-
-// TODO: Remove this workaround when #362 is implemented
-const OTTER_MODULE_KEYWORD: typeof OTTER_MODULE_KEYWORD_TYPE = 'otter-module';
-
-// TODO: Remove this workaround when #362 is implemented
-const OTTER_MODULE_SUPPORTED_SCOPES: typeof OTTER_MODULE_SUPPORTED_SCOPES_TYPE = ['otter', 'o3r'];
 
 async function promiseGetRequest<T>(url: string) {
   const res = await new Promise<IncomingMessage>((resolve, reject) => get(url, resolve)
