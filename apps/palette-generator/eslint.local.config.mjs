@@ -4,6 +4,9 @@ import {
 import {
   fileURLToPath,
 } from 'node:url';
+import {
+  flatConfigs,
+} from '@figma/eslint-plugin-figma-plugins';
 import globals from 'globals';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -20,11 +23,14 @@ export default [
         projectService: true
       },
       globals: {
-        // TODO: support for flat config https://github.com/figma/eslint-plugin-figma-plugins/issues/28
         figma: 'readonly',
         __html__: 'readonly'
       }
     }
+  },
+  {
+    ...flatConfigs.recommended,
+    files: ['src/plugin/**/*.ts']
   },
   {
     name: '@o3r/palette-generator/webpack',
