@@ -42,8 +42,10 @@ test.describe('Sanity test', () => {
     // Using expect.soft to not stop the test
     await expect.soft(page).toHaveScreenshot([browserName, 'dynamic-content.png'], { fullPage: true, mask: [page.locator('.visual-testing-ignore')] });
 
+    const rulesEngineRulesets = page.waitForResponse('**/assets/rules/rulesets.json');
     await appFixture.navigateToRulesEngine();
     await page.waitForURL('**/rules-engine');
+    await expect((await rulesEngineRulesets).json()).resolves.toMatchObject({ rulesets: expect.any(Array) });
     // Using expect.soft to not stop the test
     await expect.soft(page).toHaveScreenshot([browserName, 'rules-engine.png'], { fullPage: true, mask: [page.locator('.visual-testing-ignore')] });
 
@@ -64,8 +66,10 @@ test.describe('Sanity test', () => {
     // Using expect.soft to not stop the test
     await expect.soft(page).toHaveScreenshot([browserName, 'sdk-generator.png'], { fullPage: true, mask: [page.locator('.visual-testing-ignore')] });
 
+    const placeholderRulesets = page.waitForResponse('**/assets/rules/rulesets.json');
     await appFixture.navigateToPlaceholder();
     await page.waitForURL('**/placeholder');
+    await expect((await placeholderRulesets).json()).resolves.toMatchObject({ rulesets: expect.any(Array) });
     // Using expect.soft to not stop the test
     await expect.soft(page).toHaveScreenshot([browserName, 'placeholder.png'], { fullPage: true, mask: [page.locator('.visual-testing-ignore')] });
 
