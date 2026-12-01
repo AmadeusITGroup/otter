@@ -138,6 +138,7 @@
     "form-data": "^4.0.4",
     "handlebars": "~4.7.10",
     "http-proxy-middleware@3.0.5": "^3.0.7",
+    "pac-proxy-agent@npm:9.1.0/get-uri": "8.0.2",
     "picomatch@4.0.3": "^4.0.4",
     "piscina@npm:5.2.0": "5.3.2",
     "qs": "~6.17.0",
