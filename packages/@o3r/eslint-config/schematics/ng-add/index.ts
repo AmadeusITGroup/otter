@@ -51,14 +51,13 @@ const devDependenciesToInstall = [
   'eslint-plugin-import-newlines',
   'eslint-plugin-jsdoc',
   'eslint-plugin-prefer-arrow',
+  'eslint-plugin-sort-export-all',
   'eslint-plugin-unicorn',
   'eslint-plugin-unused-imports',
   'globals',
   'globby',
   'jsonc-eslint-parser',
   'typescript-eslint'
-  // TODO: reactivate once https://github.com/nirtamir2/eslint-plugin-sort-export-all/issues/18 is fixed
-  // 'eslint-plugin-sort-export-all',
 ];
 
 const handleOtterEslintErrors = (projectName: string): Rule => (tree, context) => {

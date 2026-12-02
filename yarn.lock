@@ -10748,6 +10748,7 @@ __metadata:
     eslint-plugin-jest: "npm:~29.17.0"
     eslint-plugin-jsdoc: "npm:~61.7.0"
     eslint-plugin-prefer-arrow: "npm:~1.2.3"
+    eslint-plugin-sort-export-all: "npm:~2.1.0"
     eslint-plugin-unicorn: "npm:~62.0.0"
     eslint-plugin-unused-imports: "npm:~4.4.0"
     globals: "npm:^16.0.0"
@@ -23076,6 +23077,17 @@ __metadata:
   peerDependencies:
     eslint: ">=2.0.0"
   checksum: 10/c1be0872a63b61886a72e4f13d761d429f74a68e1320418ca363f764da44d7ac119514d3571e2c4149549f956b32ae8ff06c8e765d798774c1d26c819398ac67
+  languageName: node
+  linkType: hard
+
+"eslint-plugin-sort-export-all@npm:~2.1.0":
+  version: 2.1.0
+  resolution: "eslint-plugin-sort-export-all@npm:2.1.0"
+  dependencies:
+    natural-compare: "npm:^1.4.0"
+  peerDependencies:
+    eslint: "*"
+  checksum: 10/8a700a19c71b878faa662445773fc5b77947259bd57d1128011f7ebb705e6f5973f6c4d9051f71de7d4045bf36aea67b9d104c9322ade975cc7b2a93c448c3f7
   languageName: node
   linkType: hard
 
