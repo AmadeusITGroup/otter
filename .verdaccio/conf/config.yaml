@@ -73,6 +73,10 @@ server:
 
 max_body_size: 100mb
 
+# Local registry without uplinks: do not check (unreachable) uplinks before accepting a publish
+publish:
+  allow_offline: true
+
 middlewares:
   audit:
     enabled: true
