@@ -49,14 +49,11 @@
       "!{projectRoot}/src/**/*.spec.ts",
       "!{projectRoot}/src/**/*.spec.scss"
     ],
-    "templates-only": [
+    "templates": [
+      "{projectRoot}/**/*.template",
       "{projectRoot}/templates/**",
       "{projectRoot}/schematics/**/templates/**",
       "{projectRoot}/builders/**/templates/**"
-    ],
-    "templates": [
-      "templates-only",
-      "source"
     ],
     "jasmine-fixtures": [
       "base",
@@ -114,13 +111,6 @@
       "cli-only",
       "source"
     ],
-    "structure-only": [
-      "{projectRoot}/dist/structure/**/*"
-    ],
-    "structure": [
-      "structure-only",
-      "source"
-    ],
     "middlewares": [
       "base",
       "{projectRoot}/middlewares/**/*",
@@ -153,6 +143,19 @@
       "{projectRoot}/mocks/**/*",
       "{workspaceRoot}/packages/@o3r/test-helpers/src/jest-config/*.ts",
       "!{workspaceRoot}/packages/@o3r/test-helpers/src/jest-config/integration-test.ts",
+      "{workspaceRoot}/codecov.yml"
+    ],
+    "tests": [
+      "base",
+      "{projectRoot}/**/*.spec.ts",
+      "{projectRoot}/**/*.spec.mts",
+      "{projectRoot}/**/*.test.ts",
+      "{projectRoot}/**/*.test.mts",
+      "{projectRoot}/vitest.*.ts",
+      "{projectRoot}/vitest.*.mts",
+      "{projectRoot}/mocks/**/*",
+      "{workspaceRoot}/vitest.*.ts",
+      "{workspaceRoot}/vitest.*.mts",
       "{workspaceRoot}/codecov.yml"
     ],
     "integration-test": [
@@ -202,6 +205,22 @@
       ],
       "cache": true
     },
+    "vitest": {
+      "executor": "@nx/vitest:test",
+      "inputs": [
+        {
+          "env": "RUNNER_OS"
+        },
+        "builders",
+        "schematics",
+        "source",
+        "tests"
+      ],
+      "outputs": [
+        "{projectRoot}/dist-test/junit.xml",
+        "{projectRoot}/coverage/cobertura-coverage.xml"
+      ]
+    },
     "test": {
       "executor": "@nx/jest:jest",
       "inputs": [
@@ -213,17 +232,20 @@
         "source",
         "specs"
       ],
-      "dependsOn": [{
-        "projects": ["test-helpers"],
-        "target": "build"
-      }],
+      "dependsOn": [
+        {
+          "projects": [
+            "test-helpers"
+          ],
+          "target": "build"
+        }
+      ],
       "outputs": [
         "{projectRoot}/dist-test/junit.xml",
         "{projectRoot}/coverage/cobertura-coverage.xml"
       ],
       "options": {
         "jestConfig": "{projectRoot}/jest.config.js",
-        "cacheDirectory": "{workspaceRoot}/.cache/jest",
         "passWithNoTests": false,
         "silent": true
       },
@@ -238,10 +260,14 @@
     },
     "test-int": {
       "executor": "@nx/jest:jest",
-      "dependsOn": [{
-        "projects": ["test-helpers"],
-        "target": "build"
-      }],
+      "dependsOn": [
+        {
+          "projects": [
+            "test-helpers"
+          ],
+          "target": "build"
+        }
+      ],
       "inputs": [
         {
           "env": "RUNNER_OS"
@@ -336,6 +362,41 @@
       "inputs": [
         "build",
         "^cli"
+      ],
+      "cache": true
+    },
+    "expose-templates": {
+      "executor": "nx:run-script",
+      "options": {
+        "script": "copy:templates"
+      },
+      "dependsOn": [
+        "compile"
+      ],
+      "inputs": [
+        "templates"
+      ],
+      "outputs": [
+        "{projectRoot}/dist/templates/**",
+        "{projectRoot}/dist/schematics/**/templates/**",
+        "{projectRoot}/dist/builders/**/templates/**",
+        "{projectRoot}/dist/**/*.template"
+      ],
+      "cache": true
+    },
+    "expose-resources": {
+      "executor": "nx:run-script",
+      "options": {
+        "script": "copy:resources"
+      },
+      "dependsOn": [
+        "compile"
+      ],
+      "inputs": [
+        "{projectRoot}/resources/**"
+      ],
+      "outputs": [
+        "{projectRoot}/dist/resources/**"
       ],
       "cache": true
     },
@@ -447,7 +508,8 @@
         "compile"
       ],
       "inputs": [
-        "build",
+        "schematics",
+        "builders",
         "^cli"
       ],
       "outputs": [
@@ -478,10 +540,9 @@
         "{projectRoot}/dist/cli/package.json",
         "{projectRoot}/dist/cli/**/*.cjs",
         "{projectRoot}/dist/cli/**/*.d.cts",
-        "{projectRoot}/dist/cli/**/*.d.cts.map",
         "{projectRoot}/dist/cli/**/*.js",
         "{projectRoot}/dist/cli/**/*.d.ts",
-        "{projectRoot}/dist/cli/**/*.d.ts.map"
+        "{projectRoot}/dist/cli/**/*.map"
       ],
       "cache": true
     },
@@ -506,17 +567,17 @@
         "{projectRoot}/dist/builders/**/*.cjs",
         "{projectRoot}/dist/builders/**/*.js",
         "{projectRoot}/dist/builders/**/*.d.ts",
-        "{projectRoot}/dist/builders/**/*.d.ts.map",
+        "{projectRoot}/dist/builders/**/*.map",
         "{projectRoot}/dist/schematics/package.json",
         "{projectRoot}/dist/schematics/**/*.cjs",
         "{projectRoot}/dist/schematics/**/*.js",
         "{projectRoot}/dist/schematics/**/*.d.ts",
-        "{projectRoot}/dist/schematics/**/*.d.ts.map",
+        "{projectRoot}/dist/schematics/**/*.map",
         "{projectRoot}/dist/middlewares/package.json",
         "{projectRoot}/dist/middlewares/**/*.cjs",
         "{projectRoot}/dist/middlewares/**/*.js",
         "{projectRoot}/dist/middlewares/**/*.d.ts",
-        "{projectRoot}/dist/middlewares/**/*.d.ts.map",
+        "{projectRoot}/dist/middlewares/**/*.map",
         "{projectRoot}/build/.tsbuildinfo.builders",
         "{projectRoot}/build/.tsbuildinfo.schematics"
       ],
@@ -590,6 +651,9 @@
     "build-react": {
       "cache": true
     },
+    "build-manifest": {
+      "cache": true
+    },
     "build-panel": {
       "cache": true
     },
@@ -609,9 +673,6 @@
       "cache": true
     },
     "build-utils": {
-      "cache": true
-    },
-    "copy-assets": {
       "cache": true
     },
     "regen": {
@@ -647,8 +708,19 @@
       ],
       "cache": true
     },
-    "build-swagger": {
-      "cache": true
+    "build-jar": {
+      "executor": "nx:run-script",
+      "options": {
+        "script": "build:jar"
+      },
+      "inputs": [
+        "source",
+        "{projectRoot}/pom.xml"
+      ],
+      "outputs": [
+        "{projectRoot}/target/*.jar"
+      ],
+      "cache": false
     },
     "i18n": {
       "cache": true
@@ -687,7 +759,7 @@
     "libsDir": "packages",
     "appsDir": "apps"
   },
-  "useDaemonProcess": false,
   "cacheDirectory": ".cache/nx",
-  "nxCloudId": "63e6951e043da20dd8321aec"
+  "nxCloudId": "63e6951e043da20dd8321aec",
+  "analytics": false
 }

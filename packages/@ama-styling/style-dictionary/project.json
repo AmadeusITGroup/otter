@@ -28,10 +28,14 @@
       }
     },
     "lint": {},
+    "vitest": {
+      "plugin": "@nx/vitest"
+    },
     "test": {
-      "options": {
-        "jestConfig": "{projectRoot}/jest.config.cjs"
-      }
+      "executor": "nx:noop",
+      "dependsOn": [
+        "vitest"
+      ]
     },
     "test-int": {
       "options": {

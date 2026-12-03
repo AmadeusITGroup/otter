@@ -4,12 +4,12 @@ import {
 import type {
   NavigationMessage,
   NavigationV1_0,
+  NavigationV1_1,
 } from '@ama-mfe/messages';
 import type {
   RoutedMessage,
 } from '@amadeus-it-group/microfrontends';
 import {
-  DestroyRef,
   inject,
   Injectable,
 } from '@angular/core';
@@ -24,8 +24,7 @@ import {
   hostQueryParams,
 } from '../host-info';
 import {
-  ConsumerManagerService,
-  type MessageConsumer,
+  AbstractMessageConsumer,
 } from '../managers/index';
 
 /**
@@ -36,7 +35,7 @@ import {
 @Injectable({
   providedIn: 'root'
 })
-export class NavigationConsumerService implements MessageConsumer<NavigationMessage> {
+export class NavigationConsumerService extends AbstractMessageConsumer<NavigationMessage> {
   private readonly router = inject(Router);
   private readonly activeRoute = inject(ActivatedRoute);
   private readonly requestedUrl = new Subject<{ url: string; channelId?: string }>();
@@ -64,14 +63,27 @@ export class NavigationConsumerService implements MessageConsumer<NavigationMess
       const channelId = message.from || undefined;
       this.requestedUrl.next({ url: message.payload.url, channelId });
       this.navigate(message.payload.url);
+    },
+    /**
+     * Same as 1.0 but applies the navigation extras (e.g. replaceUrl) forwarded by the producer
+     * so the host router reproduces the original history semantics.
+     * @param message message to consume
+     */
+    // eslint-disable-next-line @stylistic/quote-props -- keep quotes for consistency with '1.0'
+    '1.1': (message: RoutedMessage<NavigationV1_1>) => {
+      const channelId = message.from || undefined;
+      this.requestedUrl.next({ url: message.payload.url, channelId });
+      this.navigate(message.payload.url, message.payload.extras);
     }
   };
 
-  private readonly consumerManagerService = inject(ConsumerManagerService);
-
   constructor() {
+    super();
+    /**
+     * Auto-starts the consumer on creation.
+     * @deprecated The constructor auto-starts the consumer for backwards compatibility. It will be removed in v15;
+     */
     this.start();
-    inject(DestroyRef).onDestroy(() => this.stop());
   }
 
   /**
@@ -89,25 +101,16 @@ export class NavigationConsumerService implements MessageConsumer<NavigationMess
   /**
    * Navigates to the specified URL.
    * @param url - The URL to navigate to.
+   * @param extras - Optional navigation extras forwarded from the embedded application.
    */
-  private navigate(url: string) {
+  private navigate(url: string, extras?: NavigationV1_1['extras']) {
     const { paths, queryParams } = this.parseUrl(url);
     // No need to keep these in the URL
     hostQueryParams.forEach((key) => delete queryParams[key]);
-    void this.router.navigate(paths, { relativeTo: this.activeRoute.children.at(-1), queryParams });
-  }
-
-  /**
-   * @inheritdoc
-   */
-  public start() {
-    this.consumerManagerService.register(this);
-  }
-
-  /**
-   * @inheritdoc
-   */
-  public stop() {
-    this.consumerManagerService.unregister(this);
+    void this.router.navigate(paths, {
+      relativeTo: this.activeRoute.children.at(-1),
+      queryParams,
+      replaceUrl: extras?.replaceUrl
+    });
   }
 }

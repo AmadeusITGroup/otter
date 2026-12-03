@@ -1,5 +1,4 @@
 import {
-  CommonModule,
   formatDate,
 } from '@angular/common';
 import {
@@ -20,7 +19,7 @@ import {
 } from '@o3r/forms';
 import {
   Localization,
-} from '@o3r/localization';
+} from '@o3r/transloco';
 import {
   LanguagePipe,
   MarkdownComponent,
@@ -46,7 +45,6 @@ import {
 @Component({
   selector: 'o3r-forms-parent',
   imports: [
-    CommonModule,
     FormsEmergencyContactPres,
     FormsPersonalInfoPres,
     ReactiveFormsModule,

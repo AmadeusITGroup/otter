@@ -6,6 +6,9 @@
   "root": "apps/showcase",
   "prefix": "app",
   "tags": [],
+  "implicitDependencies": [
+    "training-*"
+  ],
   "generators": {
     "@schematics/angular:component": {
       "style": "scss"
@@ -45,7 +48,6 @@
       "executor": "@angular-devkit/build-angular:application",
       "inputs": [
         "source",
-        "^structure",
         "{projectRoot}/dev-resources",
         "{projectRoot}/training-assets",
         "{projectRoot}/*.metadata.json"
@@ -55,7 +57,6 @@
         "index": "apps/showcase/src/index.html",
         "browser": "apps/showcase/src/main.ts",
         "polyfills": [
-          "zone.js",
           "@angular/localize/init"
         ],
         "tsConfig": "apps/showcase/tsconfig.app.json",
@@ -133,7 +134,7 @@
             {
               "type": "initial",
               "maximumWarning": "2.5mb",
-              "maximumError": "3.1mb"
+              "maximumError": "3.2mb"
             },
             {
               "type": "anyComponentStyle",
@@ -269,7 +270,7 @@
     },
     "test-e2e": {},
     "generate-translations": {
-      "executor": "@o3r/localization:localization",
+      "executor": "@o3r/transloco:localization",
       "inputs": [
         "{projectRoot}/src/assets/locales",
         "{projectRoot}/src/assets/locales/*",
@@ -309,7 +310,7 @@
       ]
     },
     "extract-translations": {
-      "executor": "@o3r/localization:extractor",
+      "executor": "@o3r/transloco:extractor",
       "inputs": [
         "source",
         "^builders"
@@ -341,7 +342,7 @@
       }
     },
     "i18n": {
-      "executor": "@o3r/localization:i18n",
+      "executor": "@o3r/transloco:i18n",
       "inputs": [
         "{projectRoot}/src/!(i18n)/**/*-localization.json",
         "^builders"

@@ -3,7 +3,6 @@ import {
 } from '@angular-devkit/schematics';
 import {
   setupSchematicsParamsForProject,
-  WorkspaceSchematics,
 } from '@o3r/schematics';
 import {
   defaultPresetRuleFactory,
@@ -18,8 +17,8 @@ import type {
  */
 export function cmsPreset(options: PresetOptions) {
   const modules = [
+    '@ama-styling/style-dictionary',
     '@o3r/localization',
-    '@o3r/styling',
     '@o3r/components',
     '@o3r/configuration',
     '@o3r/dynamic-content',
@@ -31,7 +30,7 @@ export function cmsPreset(options: PresetOptions) {
   return {
     modules,
     rule: chain([
-      setupSchematicsParamsForProject({ '*:ng-add': { enableMetadataExtract: true } } as WorkspaceSchematics, options.projectName),
+      setupSchematicsParamsForProject({ '*:ng-add': { enableMetadataExtract: true } }, options.projectName),
       rule
     ])
   };

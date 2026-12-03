@@ -1,10 +1,14 @@
 import {
+  StylingDevtoolsMessageService,
+} from '@ama-styling/devkit';
+import {
   inject,
+  provideZonelessChangeDetection,
   runInInjectionContext,
 } from '@angular/core';
 import {
-  platformBrowserDynamic,
-} from '@angular/platform-browser-dynamic';
+  platformBrowser,
+} from '@angular/platform-browser';
 import {
   ApplicationDevtoolsConsoleService,
   ApplicationDevtoolsMessageService,
@@ -17,22 +21,19 @@ import {
   ConfigurationDevtoolsMessageService,
 } from '@o3r/configuration';
 import {
-  LocalizationDevtoolsConsoleService,
-  LocalizationDevtoolsMessageService,
-} from '@o3r/localization';
-import {
   RulesEngineDevtoolsConsoleService,
   RulesEngineDevtoolsMessageService,
 } from '@o3r/rules-engine';
 import {
-  StylingDevtoolsMessageService,
-} from '@o3r/styling';
+  LocalizationDevtoolsConsoleService,
+  LocalizationDevtoolsMessageService,
+} from '@o3r/transloco';
 import {
   AppModule,
 } from './app/app-module';
 
 document.body.dataset.dynamiccontentpath = localStorage.getItem('dynamicPath') || '';
-platformBrowserDynamic().bootstrapModule(AppModule)
+platformBrowser().bootstrapModule(AppModule, { applicationProviders: [provideZonelessChangeDetection()] })
   .then((m) => {
     runInInjectionContext(m.injector, () => {
       inject(ApplicationDevtoolsConsoleService);

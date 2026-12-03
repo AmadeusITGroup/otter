@@ -8,10 +8,13 @@ interaction between host and embedded applications.
 Key features include:
 - [Connect](https://github.com/AmadeusITGroup/otter/blob/main/packages/%40ama-mfe/ng-utils/src/connect/): Connect to the communication protocol and send messages to registered applications.
 - [Navigation](https://github.com/AmadeusITGroup/otter/blob/main/packages/%40ama-mfe/ng-utils/src/navigation/): Handles navigation messages between the host and embedded applications. Embedded applications can use `RoutingService` to sync their internal routing with the host application. The host application can use `NavigationConsumerService` to get notifications about navigation events in the embedded applications.
+- [Navigation Exit](https://github.com/AmadeusITGroup/otter/blob/main/packages/%40ama-mfe/ng-utils/src/navigation/navigation-exit/): Negotiates navigation when an embedded module holds unsaved work. Modules report their block state, and either side asks for confirmation before navigation proceeds.
 - [Theme](https://github.com/AmadeusITGroup/otter/blob/main/packages/%40ama-mfe/ng-utils/src/theme/): Allows the application of unified CSS variables and styles across embedded modules, ensuring a cohesive
 look and feel.
 - [Resize](https://github.com/AmadeusITGroup/otter/blob/main/packages/%40ama-mfe/ng-utils/src/resize/): Dynamically adjusts the iframe dimensions to fit the content of the embedded application, enhancing the
 user experience.
+- [User Activity](https://github.com/AmadeusITGroup/otter/blob/main/packages/%40ama-mfe/ng-utils/src/user-activity/): Tracks user interactions across embedded micro-frontends for session timeout functionality, analytics, or any feature that needs to detect user activity.
+- [Iframe Embed](https://github.com/AmadeusITGroup/otter/blob/main/packages/%40ama-mfe/ng-utils/src/iframe-embed/): A ready-to-use Angular component that renders an iframe with all MFE integration directives pre-wired (connect, scalable, host info, theme).
 
 ## Installation
 To install the package, run:
@@ -72,7 +75,17 @@ bootstrapApplication(App, appConfig)
 ```
 
 #### Initiate the connection to your embedded module
-Use the `connect` directive to initiate the communication between your application and the module in the iframe.
+The recommended way to embed a module is to use the [`IframeEmbedComponent`](#iframe-embed-component), which
+pre-wires `connect`, `scalable`, `hostInfo` and `applyTheme` on the iframe:
+
+```html
+<mfe-iframe-embed
+  src="https://my-embedded-app.example.com"
+  moduleId="myModuleUniqueID"
+  hostApplicationId="hostUniqueID" />
+```
+
+Alternatively, if you need full control over the iframe, you can use the `connect` directive directly.
 The communication pipe will be closed once the iframe is destroyed.
 
 ```html
@@ -144,8 +157,10 @@ There is no standardization on the name of the methods used to trigger a message
 #### Services provided in @ama-mfe/ng-utils
 You will find more information for each service in their respective `README.md`:
 - [Navigation](https://github.com/AmadeusITGroup/otter/tree/main/packages/%40ama-mfe/ng-utils/src/navigation/README.md)
+- [Navigation Exit](https://github.com/AmadeusITGroup/otter/tree/main/packages/%40ama-mfe/ng-utils/src/navigation/navigation-exit/README.md)
 - [Resize](https://github.com/AmadeusITGroup/otter/tree/main/packages/%40ama-mfe/ng-utils/src/resize/README.md)
 - [Theme](https://github.com/AmadeusITGroup/otter/tree/main/packages/%40ama-mfe/ng-utils/src/theme/README.md)
+- [User Activity](https://github.com/AmadeusITGroup/otter/tree/main/packages/%40ama-mfe/ng-utils/src/user-activity/README.md)
 
 ### Write your own producer and consumers.
 Use the `ProducerManagerService` and the `ConsumerManagerService` to support your own custom messages.
@@ -166,6 +181,21 @@ export interface CustomMessageV1_0 extends Message {
 // For example CustomMessage = CustomMessageV1_0 | CustomMessagev2_0
 export type CustomMessageVersions = CustomMessageV1_0;
 ```
+
+#### Message version compatibility
+The `ConsumerManagerService` dispatches incoming messages with a semver-compatible fallback, applied uniformly to every
+message type in this package (navigation, theme, resize, user-activity, history, and custom messages).
+
+Within a major version, a consumer's highest declared minor ≤ the incoming minor, is used. This lets producers add
+optional fields in a new minor version (e.g. `v1.1`) without breaking consumers that only implement `v1.0` — the older
+handler runs and simply ignores the unknown fields.
+
+Majors are isolated — no cross-major fallback in either direction:
+- An incoming v2.x will never fall back to a v1.x handler (breaking changes are expected across majors).
+- A consumer declaring only v2.x will not match an incoming v1.x (the consumer is ahead of the producer).
+
+Both cross-major cases produce a `version_mismatch` error. Introducing a new major version therefore requires coordinated
+updates on both the producer and consumer sides.
 
 #### Consumer
 A consumer should implement the `MessageConsumer` interface and inject the `ConsumeManagerService` which handles the
@@ -217,6 +247,40 @@ export class CustomConsumerService implements MessageConsumer<CustomMessageVersi
 }
 ```
 
+##### Using `AbstractMessageConsumer`
+As a shortcut, custom consumers can extend `AbstractMessageConsumer`, which already injects the `ConsumerManagerService`,
+provides default `start`/`stop` implementations, and unregisters automatically when the host injection context is destroyed.
+
+The consumer is **not** started automatically: define it without a constructor and let the application start it
+explicitly (typically via `provideAppInitializer`), exactly like the other consumers above.
+
+```typescript
+@Injectable({ providedIn: 'root' })
+export class CustomConsumerService extends AbstractMessageConsumer<CustomMessageVersions> {
+  public readonly type = 'custom';
+  public readonly supportedVersions = {
+    '1.0': (message: RoutedMessage<CustomMessageV1_0>) => { /* ... */ }
+  };
+}
+```
+
+```typescript
+// app.config.ts
+import {inject, provideAppInitializer} from '@angular/core';
+import {CustomConsumerService} from './custom-consumer.service';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideAppInitializer(() => { inject(CustomConsumerService).start(); })
+  ]
+};
+```
+
+> **Note:** consumers shipped by `@ama-mfe/ng-utils` (e.g. `NavigationConsumerService`, `ThemeConsumerService`,
+> `HistoryConsumerService`, `ResizeConsumerService`) still auto-start from their constructor for backwards
+> compatibility, but this is **deprecated** and will be removed in v15. Start them explicitly from your
+> application configuration instead. The `migration-v14_5` schematic wires the `start()` calls for you on `ng update`.
+
 #### Producer
 A producer should implement the `MessageProducer` interface and inject the `ProducerManagerService` which handles the
 registration to the communication protocol.
@@ -253,11 +317,50 @@ export class CustomService implements MessageProducer<CustomMessageVersions> {
   }
 }
 ```
+### Iframe Embed Component
+
+The `IframeEmbedComponent` is a ready-to-use component that renders an iframe with all MFE integration directives
+pre-configured. It handles URL sanitization, cross-iframe communication (`connect`), auto-resizing (`scalable`),
+host info injection (`hostInfo`) and theming (`applyTheme`).
+
+```typescript
+import {IframeEmbedComponent} from '@ama-mfe/ng-utils';
+
+@Component({
+  selector: 'app-host',
+  imports: [IframeEmbedComponent],
+  template: `
+    <mfe-iframe-embed
+      src="https://my-embedded-app.example.com"
+      moduleId="my-module-id"
+      hostApplicationId="host-app-id"
+      sandbox="allow-scripts allow-same-origin"
+      allow="camera; microphone" />
+  `
+})
+export class HostComponent {}
+```
+
+| Input | Type | Description |
+|-------|------|-------------|
+| `src` | `string \| SafeResourceUrl` | The URL for the iframe. Plain strings are automatically sanitized. |
+| `moduleId` | `string` | Unique identifier for the embedded module (used by the `connect` directive). |
+| `hostApplicationId` | `string` | The host application identifier sent to the embedded module via `hostInfo`. |
+| `sandbox` | `string` | The iframe sandbox permissions. Defaults to `'allow-scripts allow-same-origin'`. |
+| `allow` | `string` | The iframe [Permissions Policy](https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/iframe#allow) (e.g. `'camera; microphone'`). Defaults to `''` (attribute not set). |
+
+The `sandbox` and `allow` attributes are set once at initialization for security reasons (runtime changes are ignored).
+
 ### Host information
 
 #### Host application
 
 A host application can send information to the embedded applications using parameters in the URL.
+
+The [`IframeEmbedComponent`](#iframe-embed-component) handles this automatically via its `moduleId` and
+`hostApplicationId` inputs — no extra setup is needed.
+
+If you manage the iframe yourself, you can apply the `hostInfo` pipe directly:
 
 ```html
 <iframe [src]="'myModuleUrl' | hostInfo: {hostId: 'host-app-id', moduleId: 'my-module-to-embed'}"></iframe>
@@ -295,3 +398,15 @@ The host information is stored in session storage so it won't be lost when navig
 When using iframes to embed applications, the browser history might be shared by the main page and the embedded iframe. For example `<iframe src="https://example.com" sandbox="allow-same-origin">` will share the same history as the main page. This can lead to unexpected behavior when using browser 'back' and 'forward' buttons.
 
 To avoid this, the `@ama-mfe/ng-utils` will forbid the application running in the iframe to alter the browser history. It will happen when connection is configured using `provideConection()` function. This will prevent the iframe to be able to use the `history.pushState` and `history.replaceState` methods.
+
+### User Activity Tracking
+
+The User Activity Tracking feature allows a host application (shell) to monitor user interactions across embedded micro-frontends. This is useful for implementing session timeout functionality, analytics, or any feature that needs to know when users are actively interacting with the application.
+
+For detailed documentation, configuration options, and examples, see the [User Activity README](https://github.com/AmadeusITGroup/otter/tree/main/packages/%40ama-mfe/ng-utils/src/user-activity/README.md).
+
+### Navigation Exit
+
+The Navigation Exit feature negotiates navigation when an embedded module holds unfinished work (e.g. a dirty form). Both shell- and module-initiated navigations are covered, with the shell owning the confirmation UI and modules running any cleanup the shell asks for before the navigation proceeds.
+
+For the full message contract, services, guards, flows, and integration steps, see the [Navigation Exit README](https://github.com/AmadeusITGroup/otter/tree/main/packages/%40ama-mfe/ng-utils/src/navigation/navigation-exit/README.md).

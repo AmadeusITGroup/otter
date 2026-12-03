@@ -2,6 +2,10 @@ import {
   ApiFetchClient,
 } from '@ama-sdk/client-fetch';
 import {
+  OTTER_STYLING_DEVTOOLS_OPTIONS,
+  StylingDevtoolsModule,
+} from '@ama-styling/devkit';
+import {
   registerLocaleData,
 } from '@angular/common';
 import localeEN from '@angular/common/locales/en';
@@ -9,6 +13,7 @@ import localeFR from '@angular/common/locales/fr';
 import {
   isDevMode,
   NgModule,
+  provideZonelessChangeDetection,
   SecurityContext,
 } from '@angular/core';
 import {
@@ -17,6 +22,9 @@ import {
 import {
   BrowserAnimationsModule,
 } from '@angular/platform-browser/animations';
+import {
+  provideTranslocoMessageformat,
+} from '@jsverse/transloco-messageformat';
 import {
   NgbOffcanvasModule,
 } from '@ng-bootstrap/ng-bootstrap';
@@ -30,10 +38,6 @@ import {
 import {
   StoreDevtoolsModule,
 } from '@ngrx/store-devtools';
-import {
-  TranslateCompiler,
-  TranslateModule,
-} from '@ngx-translate/core';
 import {
   ApplicationDevtoolsModule,
   OTTER_APPLICATION_DEVTOOLS_OPTIONS,
@@ -50,14 +54,8 @@ import {
   OTTER_CONFIGURATION_DEVTOOLS_OPTIONS,
 } from '@o3r/configuration';
 import {
-  LocalizationConfiguration,
-  LocalizationDevtoolsModule,
-  LocalizationModule,
-  MESSAGE_FORMAT_CONFIG,
-  OTTER_LOCALIZATION_DEVTOOLS_OPTIONS,
-  translateLoaderProvider,
-  TranslateMessageFormatLazyCompiler,
-} from '@o3r/localization';
+  provideDynamicContent,
+} from '@o3r/dynamic-content';
 import {
   ConsoleLogger,
   Logger,
@@ -69,9 +67,15 @@ import {
   RulesEngineRunnerModule,
 } from '@o3r/rules-engine';
 import {
-  OTTER_STYLING_DEVTOOLS_OPTIONS,
-  StylingDevtoolsModule,
-} from '@o3r/styling';
+  LocalizationConfiguration,
+  LocalizationOverrideStoreModule,
+  OTTER_LOCALIZATION_DEVTOOLS_OPTIONS,
+  provideLocalization,
+  provideLocalizationDevtools,
+} from '@o3r/transloco';
+import {
+  LocalizationRulesEngineActionModule,
+} from '@o3r/transloco/rules-engine';
 import {
   PetApi,
 } from '@o3r-training/showcase-sdk';
@@ -79,6 +83,7 @@ import {
   CLIPBOARD_OPTIONS,
   MARKED_EXTENSIONS,
   provideMarkdown,
+  SANITIZE,
 } from 'ngx-markdown';
 import {
   MonacoEditorModule,
@@ -151,14 +156,8 @@ export function localizationConfigurationFactory(): Partial<LocalizationConfigur
     EffectsModule.forRoot([]),
     StoreModule.forRoot({}, { runtimeChecks }),
     StoreDevtoolsModule.instrument({ maxAge: 25, logOnly: !isDevMode() }),
-    TranslateModule.forRoot({
-      loader: translateLoaderProvider,
-      compiler: {
-        provide: TranslateCompiler,
-        useClass: TranslateMessageFormatLazyCompiler
-      }
-    }),
-    LocalizationModule.forRoot(localizationConfigurationFactory),
+    LocalizationOverrideStoreModule,
+    LocalizationRulesEngineActionModule,
     RulesEngineRunnerModule.forRoot({ debug: true }),
     AppRoutingModule,
     SidenavPres,
@@ -167,13 +166,13 @@ export function localizationConfigurationFactory(): Partial<LocalizationConfigur
     ApplicationDevtoolsModule,
     ComponentsDevtoolsModule,
     StylingDevtoolsModule,
-    LocalizationDevtoolsModule,
     ConfigurationDevtoolsModule,
     MonacoEditorModule.forRoot()
   ],
   providers: [
+    provideZonelessChangeDetection(),
     provideCustomComponents(new Map(), withComponent('exampleDatePickerFlavorHebrew', DatePickerHebrewInputPres)),
-    { provide: MESSAGE_FORMAT_CONFIG, useValue: {} },
+    provideDynamicContent(),
     { provide: LOGGER_CLIENT_TOKEN, useValue: new ConsoleLogger() },
     { provide: PetApi, useFactory: petApiFactory, deps: [LoggerService] },
     { provide: OTTER_CONFIGURATION_DEVTOOLS_OPTIONS, useValue: { isActivatedOnBootstrap: true } },
@@ -197,9 +196,12 @@ export function localizationConfigurationFactory(): Partial<LocalizationConfigur
         }
       ],
       /* Templates are only internal, no need to sanitize */
-      sanitize: SecurityContext.NONE
+      sanitize: { provide: SANITIZE, useValue: SecurityContext.NONE }
     }),
-    { provide: NGX_MONACO_EDITOR_CONFIG, useValue: { baseUrl: `${location.origin}${location.pathname}assets/monaco/min/vs` } }
+    { provide: NGX_MONACO_EDITOR_CONFIG, useValue: { baseUrl: `${location.origin}${location.pathname}assets/monaco/min/vs` } },
+    provideLocalization(localizationConfigurationFactory),
+    provideLocalizationDevtools(),
+    provideTranslocoMessageformat()
   ],
   bootstrap: [App]
 })

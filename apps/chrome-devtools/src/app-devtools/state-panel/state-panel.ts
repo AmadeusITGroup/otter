@@ -38,12 +38,12 @@ import {
   combineLatest,
   map,
 } from 'rxjs';
-import type {
-  State,
-} from '../../extension/interface';
 import {
   StateService,
 } from '../../services';
+import type {
+  State,
+} from '../../shared/extension-interface';
 import {
   getBestColorContrast,
 } from '../theming-panel/color-helpers';
@@ -253,7 +253,7 @@ export class StatePanel {
    * Download a state file, add it to the state list and share it .
    * @param event
    */
-  public async onFileChange(event: InputEvent) {
+  public async onFileChange(event: Event) {
     try {
       const element = event.target as HTMLInputElement;
       let fileContent: string | undefined;
