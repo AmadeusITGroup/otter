@@ -28,10 +28,19 @@ export interface SessionIdRequestOptions {
   /**
    * Session ID to use instead of a generated one.
    * When provided (non-empty), it takes priority over any session ID already stored for the header and is shared with
-   * the other plugin instances using the same header.
+   * the other plugin instances using the same header and {@link SessionIdRequestOptions.storageKeyPrefix}.
    * When absent, a session ID is retrieved from the shared memory or the session storage, or generated.
    */
   sessionId?: string;
+  /**
+   * Prefix of the keys under which the session ID and the request counter are stored (shared memory and session storage).
+   * The keys are `<storageKeyPrefix><sessionIdHeader>` and `<storageKeyPrefix><sessionIdHeader>-Request-Count`.
+   * Use a dedicated prefix when several applications sharing the same session storage (for instance a host application and
+   * a same-origin iframe) send the same header with their own session ID, so that they do not override each other's
+   * session ID and request counter.
+   * @default ''
+   */
+  storageKeyPrefix?: string;
 }
 
 /**
@@ -54,7 +63,12 @@ export class SessionIdRequest implements RequestPlugin {
    * The request header in which the ID will be added. Use the same in multiple APIs if you want to aggregate logs
    * with one ID.
    */
-  private sessionIdHeader: string;
+  private readonly sessionIdHeader: string;
+
+  /**
+   * The key under which the session ID is stored, the request counter key is derived from it.
+   */
+  private readonly storageKey: string;
 
   /**
    * Indicates if the request ID part should be added to the ID.
@@ -84,6 +98,7 @@ export class SessionIdRequest implements RequestPlugin {
       : { sessionIdHeader: sessionIdHeaderOrOptions, activateRequestId };
     // Declaration done first since generateSessionId uses the logger
     this.sessionIdHeader = options.sessionIdHeader ?? 'Ama-Client-Ref';
+    this.storageKey = `${options.storageKeyPrefix ?? ''}${this.sessionIdHeader}`;
     this.requestIdActivated = options.activateRequestId ?? true;
     this.sessionId = options.sessionId ? this.useSuppliedSessionId(options.sessionId) : this.generateSessionId();
   }
@@ -96,15 +111,15 @@ export class SessionIdRequest implements RequestPlugin {
   }
 
   /**
-   * Retrieves the session ID currently stored for the header, from the shared memory or the session storage.
+   * Retrieves the session ID currently stored for the storage key, from the shared memory or the session storage.
    */
   private getStoredSessionId(): string | undefined {
-    if (SessionIdRequest.sharedMemory[this.sessionIdHeader]) {
-      return SessionIdRequest.sharedMemory[this.sessionIdHeader] as string;
+    if (SessionIdRequest.sharedMemory[this.storageKey]) {
+      return SessionIdRequest.sharedMemory[this.storageKey] as string;
     }
     if (typeof sessionStorage !== 'undefined') {
       try {
-        return (JSON.parse(sessionStorage.getItem(this.sessionIdHeader) || 'null') as { id?: string } | null)?.id;
+        return (JSON.parse(sessionStorage.getItem(this.storageKey) || 'null') as { id?: string } | null)?.id;
       } catch { /* corrupted session storage content is considered as no stored ID */ }
     }
     return undefined;
@@ -117,16 +132,16 @@ export class SessionIdRequest implements RequestPlugin {
    * @param logger
    */
   private useSuppliedSessionId(sessionId: string, logger?: Logger) {
-    const requestCountKey = this.sessionIdHeader + '-Request-Count';
+    const requestCountKey = this.storageKey + '-Request-Count';
     const isNewSessionId = this.getStoredSessionId() !== sessionId;
     const generatedTime = new Date().toJSON();
 
-    SessionIdRequest.sharedMemory[this.sessionIdHeader] = sessionId;
+    SessionIdRequest.sharedMemory[this.storageKey] = sessionId;
     if (isNewSessionId) {
       delete SessionIdRequest.sharedMemory[requestCountKey];
     }
     if (typeof sessionStorage !== 'undefined') {
-      sessionStorage.setItem(this.sessionIdHeader, JSON.stringify({ id: sessionId, generatedTime }));
+      sessionStorage.setItem(this.storageKey, JSON.stringify({ id: sessionId, generatedTime }));
       if (isNewSessionId) {
         sessionStorage.removeItem(requestCountKey);
       }
@@ -153,19 +168,19 @@ export class SessionIdRequest implements RequestPlugin {
    */
   public generateSessionId(logger?: Logger) {
     // Check if we already have a session ID in the shared memory
-    if (SessionIdRequest.sharedMemory[this.sessionIdHeader]) {
-      return SessionIdRequest.sharedMemory[this.sessionIdHeader] as string;
+    if (SessionIdRequest.sharedMemory[this.storageKey]) {
+      return SessionIdRequest.sharedMemory[this.storageKey] as string;
     }
 
     // if not, check if we have one in session storage
     if (typeof sessionStorage !== 'undefined') {
-      const sessionIdObjectFromStorage = sessionStorage.getItem(this.sessionIdHeader);
+      const sessionIdObjectFromStorage = sessionStorage.getItem(this.storageKey);
 
       if (sessionIdObjectFromStorage) {
         try {
           const parsedSessionIdObject = JSON.parse(sessionIdObjectFromStorage) as { id: string; generatedTime: string };
           // update the shared memory and log the ID to the user
-          SessionIdRequest.sharedMemory[this.sessionIdHeader] = parsedSessionIdObject.id;
+          SessionIdRequest.sharedMemory[this.storageKey] = parsedSessionIdObject.id;
           this.logSessionId(parsedSessionIdObject.id, parsedSessionIdObject.generatedTime, logger);
           return parsedSessionIdObject.id;
         } catch { /* if the content of the session storage was corrupted somehow we'll just generate a new one */ }
@@ -178,9 +193,9 @@ export class SessionIdRequest implements RequestPlugin {
     // log it
     this.logSessionId(sessionId, generatedTime, logger);
     // and store it
-    SessionIdRequest.sharedMemory[this.sessionIdHeader] = sessionId;
+    SessionIdRequest.sharedMemory[this.storageKey] = sessionId;
     if (typeof sessionStorage !== 'undefined') {
-      sessionStorage.setItem(this.sessionIdHeader, JSON.stringify({ id: sessionId, generatedTime }));
+      sessionStorage.setItem(this.storageKey, JSON.stringify({ id: sessionId, generatedTime }));
     }
 
     return sessionId;
@@ -190,7 +205,7 @@ export class SessionIdRequest implements RequestPlugin {
    * Generates a request ID.
    */
   public generateRequestId() {
-    const requestCountKey = this.sessionIdHeader + '-Request-Count';
+    const requestCountKey = this.storageKey + '-Request-Count';
     let requestCount = Number.NaN;
 
     // Check if we already have a request count in the shared memory or session storage
