@@ -153,10 +153,10 @@
     "undici@^5.25.4": "^6.24.0",
     "undici@^5.28.5": "^6.24.0",
     "undici@7.24.7": "^7.28.0",
-    "undici@7.29.0": "7.30.1",
+    "undici@7.29.0": "7.30.2",
     "@jsverse/utils": "1.0.0-beta.5",
     "@yarnpkg/cli": "4.18.0",
-    "@yarnpkg/core": "4.9.1",
+    "@yarnpkg/core": "4.9.3",
     "dompurify": "^3.4.17"
   },
   "dependencies": {
@@ -251,7 +251,7 @@
     "angular-eslint": "~22.6.0",
     "angular-split": "^20.0.0",
     "babel-loader": "^10.0.0",
-    "bootstrap": "5.3.8",
+    "bootstrap": "5.3.9",
     "bootstrap-icons": "^1.11.3",
     "browserslist": "^4.21.4",
     "clipboard": "^2.0.11",
