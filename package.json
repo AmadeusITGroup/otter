@@ -9,6 +9,7 @@
     "get:cpus-number": "node -e 'process.stdout.write(`${process.env.NX_PARALLEL || Math.max(require(\"os\").cpus().length - 1, 2)}`);'",
     "print:nx-parallel": "node -e \"process.stdout.write(`NX_PARALLEL=$(yarn get:cpus-number)`)\"",
     "get:current-dir": "node -e 'process.stdout.write(process.cwd());'",
+    "get:verdaccio-version": "node -e \"process.stdout.write(require('verdaccio/package.json').version);\"",
     "create:scope": "yarn create-monorepo-scope",
     "build": "yarn nx run-many --target=$(yarn get-build-targets)",
     "build:affected": "yarn nx affected --target=$(yarn get-build-targets) --output-style stream",
@@ -37,9 +38,9 @@
     "doc:generate": "rimraf ./generated-doc && yarn doc:root && yarn doc:packages && yarn doc-links --docs ./docs --generated-doc ./generated-doc",
     "doc:generate:json": "yarn update-doc-summary ./docs && yarn compodoc -e json -d .",
     "start:modules": "yarn run build:dev:modules && yarn run watch:modules",
-    "verdaccio:start": "podman run -d -it --rm --name verdaccio -p 4873:4873 -v \"$(yarn get:current-dir)/.verdaccio/conf\":/verdaccio/conf verdaccio/verdaccio",
+    "verdaccio:start": "podman run -d -it --rm --name verdaccio -p 4873:4873 -v \"$(yarn get:current-dir)/.verdaccio/conf\":/verdaccio/conf verdaccio/verdaccio:$(yarn get:verdaccio-version)",
     "verdaccio:start-local": "yarn verdaccio --config \"$(yarn get:current-dir)/.verdaccio/conf/config-without-docker.yaml\" --listen http://127.0.0.1:4873",
-    "verdaccio:start-persistent": "podman run -d -it --rm --name verdaccio -p 4873:4873 -v \"$(yarn get:current-dir)/.verdaccio/conf\":/verdaccio/conf -v \"$(yarn get:current-dir)/.verdaccio/storage\":/verdaccio/storage:z verdaccio/verdaccio",
+    "verdaccio:start-persistent": "podman run -d -it --rm --name verdaccio -p 4873:4873 -v \"$(yarn get:current-dir)/.verdaccio/conf\":/verdaccio/conf -v \"$(yarn get:current-dir)/.verdaccio/storage\":/verdaccio/storage:z verdaccio/verdaccio:$(yarn get:verdaccio-version)",
     "verdaccio:clean": "rimraf -g \".verdaccio/storage/@{o3r,ama-sdk,ama-mfe,ama-styling,o3r-training,ama-openapi,ama-mcp}\"",
     "verdaccio:login": "yarn cpy .verdaccio/conf/.npmrc .verdaccio/conf --rename=.npmrc-logged --flat --dot && yarn npm-cli-login -u verdaccio -p verdaccio -e test@test.com -r http://127.0.0.1:4873 --config-path \".verdaccio/conf/.npmrc-logged\"",
     "verdaccio:prepare-publish": "yarn verdaccio:clean && yarn set:version 999.0.$(node -e 'process.stdout.write(String(Date.now()))') --include \"!**/!(dist)/package.json\" --include !package.json && yarn verdaccio:login && replace-in-files --regex=\"private(.*)true\" --replacement=private\\$1false '**/dist/package.json' && yarn nx run-many --target=prepare-publish --exclude-task-dependencies",
@@ -154,9 +155,10 @@
     "undici@^5.28.5": "^6.24.0",
     "undici@7.24.7": "^7.28.0",
     "@jsverse/utils": "1.0.0-beta.5",
-    "@yarnpkg/cli": "4.18.0",
-    "@yarnpkg/core": "4.9.1",
-    "dompurify": "^3.4.17"
+    "@yarnpkg/cli": "~4.19.0",
+    "@yarnpkg/core": "~4.9.3",
+    "dompurify": "^3.4.17",
+    "websocket-driver": "^0.8.0"
   },
   "dependencies": {
     "@actions/core": "^2.0.0",
