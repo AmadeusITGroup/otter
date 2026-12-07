@@ -42,7 +42,7 @@
     "@o3r/eslint-plugin": "workspace:~",
     "@stylistic/eslint-plugin": "~5.10.0",
     "@types/node": "~24.19.0",
-    "@typescript-eslint/parser": "~8.72.0",
+    "@typescript-eslint/parser": "~8.74.0",
     "angular-eslint": "~22.6.0",
     "eslint": "~9.39.0",
     "eslint-import-resolver-node": "~0.4.0",
@@ -58,6 +58,6 @@
     "jsonc-eslint-parser": "~2.4.0",
     "nx": "~23.3.0",
     "typescript": "~6.0.3",
-    "typescript-eslint": "~8.72.0"
+    "typescript-eslint": "~8.74.0"
   }
 }
