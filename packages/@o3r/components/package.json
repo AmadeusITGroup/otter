@@ -57,7 +57,7 @@
     "@o3r/schematics": "workspace:~",
     "@o3r/transloco": "workspace:~",
     "@schematics/angular": "^22.0.0",
-    "chokidar": "^4.0.0 || ^5.0.0",
+    "chokidar": "^4.0.0 || ^5.0.0 || ^6.0.0",
     "globby": "^11.1.0",
     "jsonpath-plus": "^9.0.0 || ^10.0.0",
     "rxjs": "^7.8.1",
