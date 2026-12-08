@@ -22,7 +22,7 @@ Configure SDK packages directly in your `.vscode/mcp.json`:
   "servers": {
     "sdk-context": {
       "command": "npx",
-      "args": ["-y", "-p", "@ama-sdk/mcp", "ama-sdk-mcp", "--packages", "@my-scope/my-sdk-package", "@other-scope/other-sdk"]
+      "args": ["-y", "-p", "@ama-sdk/mcp", "ama-sdk-mcp-start", "--packages", "@my-scope/my-sdk-package", "@other-scope/other-sdk"]
     }
   }
 }
@@ -34,10 +34,10 @@ Configure SDK packages directly in your `.vscode/mcp.json`:
 
 ```bash
 # Specify packages with --packages flag
-ama-sdk-mcp --packages @my-scope/my-sdk @other-scope/other-sdk
+ama-sdk-mcp-start --packages @my-scope/my-sdk @other-scope/other-sdk
 
 # Show help
-ama-sdk-mcp --help
+ama-sdk-mcp-start --help
 ```
 
 ### Programmatic (in custom MCP server)
