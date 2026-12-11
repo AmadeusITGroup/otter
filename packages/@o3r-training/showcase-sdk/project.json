@@ -22,6 +22,11 @@
         "^cli"
       ]
     },
+    "test": {
+      "options": {
+        "passWithNoTests": true
+      }
+    },
     "regen": {},
     "lint": {},
     "extract-folder-structure": {
@@ -40,6 +45,7 @@
       "outputs": ["{projectRoot}/dist/structure"],
       "dependsOn": ["^build", "compile"]
     },
+    "prepare-publish": {},
     "publish": {}
   },
   "tags": [

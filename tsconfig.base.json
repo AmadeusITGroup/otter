@@ -76,6 +76,9 @@
       "@ama-sdk/create": [
         "packages/@ama-sdk/create"
       ],
+      "@ama-sdk/openapi-codegen-typescript": [
+        "packages/@ama-sdk/openapi-codegen-typescript"
+      ],
       "@ama-sdk/schematics": [
         "packages/@ama-sdk/schematics/src/public_api"
       ],
@@ -85,6 +88,9 @@
       "@ama-styling/figma-extractor": [
         "packages/@ama-styling/figma-extractor/src/public_api"
       ],
+      "@ama-styling/devkit": [
+        "packages/@ama-styling/devkit/src/public_api"
+      ],
       "@ama-styling/figma-sdk": [
         "packages/@ama-styling/figma-sdk/src/index"
       ],
@@ -93,15 +99,6 @@
       ],
       "@ama-styling/stylelint-plugin": [
         "packages/@ama-styling/stylelint-plugin/src/index"
-      ],
-      "@ama-terasu/cli": [
-        "packages/@ama-terasu/cli/src"
-      ],
-      "@ama-terasu/core": [
-        "packages/@ama-terasu/core/src/public_api"
-      ],
-      "@ama-terasu/schematics": [
-        "packages/@ama-terasu/schematics/src"
       ],
       "@o3r-training/showcase-sdk": [
         "packages/@o3r-training/showcase-sdk/src"
@@ -114,18 +111,6 @@
       ],
       "@o3r-training/training-tools": [
         "packages/@o3r-training/training-tools/src/public_api"
-      ],
-      "@o3r/amaterasu-api-spec": [
-        "packages/@o3r/amaterasu/amaterasu-api-spec/src"
-      ],
-      "@o3r/amaterasu-dodo": [
-        "packages/@o3r/amaterasu/amaterasu-dodo/src"
-      ],
-      "@o3r/amaterasu-otter": [
-        "packages/@o3r/amaterasu/amaterasu-otter/src"
-      ],
-      "@o3r/amaterasu-sdk": [
-        "packages/@o3r/amaterasu/amaterasu-sdk/src"
       ],
       "@o3r/analytics": [
         "packages/@o3r/analytics/src/public_api"
@@ -171,12 +156,6 @@
       ],
       "@o3r/core": [
         "packages/@o3r/core/src/public_api"
-      ],
-      "@o3r/design": [
-        "packages/@o3r/design/src/public_api"
-      ],
-      "@o3r/design/schemas/*": [
-        "packages/@o3r/design/schemas/*"
       ],
       "@o3r/dynamic-content": [
         "packages/@o3r/dynamic-content/src/public_api"
@@ -241,15 +220,6 @@
       "@o3r/store-sync": [
         "packages/@o3r/store-sync/src/public_api"
       ],
-      "@o3r/stylelint-plugin": [
-        "packages/@o3r/stylelint-plugin/src"
-      ],
-      "@o3r/style-dictionary": [
-        "packages/@o3r/style-dictionary/src/public_api.mts"
-      ],
-      "@o3r/style-dictionary/schemas/*": [
-        "packages/@o3r/style-dictionary/schemas/*"
-      ],
       "@o3r/styling": [
         "packages/@o3r/styling/src/public_api"
       ],
@@ -283,6 +253,15 @@
       "@o3r/third-party": [
         "packages/@o3r/third-party/src"
       ],
+      "@o3r/transloco": [
+        "packages/@o3r/transloco/src/public_api"
+      ],
+      "@o3r/transloco/schemas/*": [
+        "packages/@o3r/transloco/schemas/*"
+      ],
+      "@o3r/transloco/*": [
+        "packages/@o3r/transloco/src/*/public_api"
+      ],
       "@o3r/workspace": [
         "packages/@o3r/workspace/src/public_api"
       ]
@@ -294,6 +273,6 @@
     }
   ],
   "angularCompilerOptions": {
-    "fullTemplateTypeCheck": true
+    "strictTemplates": true
   }
 }

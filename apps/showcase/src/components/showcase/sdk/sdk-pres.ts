@@ -149,7 +149,7 @@ export class SdkPres {
     this.isLoading.set(true);
     this.hasErrors.set(false);
     return this.petStoreApi.findPetsByStatus({ status: 'available' }).then((pets) => {
-      this.pets.set(pets.filter((p) => p.category?.name === 'otter').sort((a, b) => (a.id && b.id && (a.id - b.id)) || 0));
+      this.pets.set(pets.filter((p) => p.category?.name === 'otter').toSorted((a, b) => (a.id && b.id && (a.id - b.id)) || 0));
       this.isLoading.set(false);
     }).catch(() => {
       this.isLoading.set(false);
@@ -172,14 +172,14 @@ export class SdkPres {
     this.isLoading.set(true);
     await this.petStoreApi.addPet({
 
-      Pet: pet
+      contentPet: pet
     });
     if (pet.photoUrls.length > 0) {
       const filePath = `${this.baseUrl}${pet.photoUrls[0]}`;
       const blob = await (await fetch(filePath)).blob();
       await this.petStoreApi.uploadFile({
         petId: pet.id,
-        body: new File([blob], filePath, { type: blob.type })
+        contentbody: new File([blob], filePath, { type: blob.type })
       });
     }
     await this.reload();

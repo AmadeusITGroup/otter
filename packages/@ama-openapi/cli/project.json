@@ -25,13 +25,15 @@
       }
     },
     "lint": {},
-    "test": {
-      "options": {
-        "jestConfig": "{projectRoot}/jest.config.cjs",
-        "passWithNoTests": true
-      }
+    "vitest": {
+      "plugin": "@nx/vitest"
     },
-    "set-version": {},
+    "test": {
+      "executor": "nx:noop",
+      "dependsOn": [
+        "vitest"
+      ]
+    },
     "prepare-publish": {},
     "publish": {}
   },

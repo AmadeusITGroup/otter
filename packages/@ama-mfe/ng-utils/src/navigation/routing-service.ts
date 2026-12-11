@@ -1,6 +1,7 @@
 import type {
   NavigationMessage,
   NavigationV1_0,
+  NavigationV1_1,
 } from '@ama-mfe/messages';
 import {
   NAVIGATION_MESSAGE_TYPE,
@@ -85,7 +86,16 @@ export class RoutingService implements MessageProducer<NavigationMessage>, Messa
    */
   public readonly supportedVersions = {
     '1.0': async (message: RoutedMessage<any>) => {
-      await this.router.navigateByUrl(message.payload.url);
+      // Navigation has been triggered from the communication protocol request.
+      await this.router.navigateByUrl(message.payload.url, { state: { triggeredByMessage: true } });
+    },
+    // eslint-disable-next-line @stylistic/quote-props -- keep quotes for consistency with '1.0'
+    '1.1': async (message: RoutedMessage<any>) => {
+      // Navigation has been triggered from the communication protocol request.
+      await this.router.navigateByUrl(message.payload.url, {
+        state: { triggeredByMessage: true },
+        replaceUrl: message.payload.extras?.replaceUrl
+      });
     }
   };
 
@@ -115,37 +125,50 @@ export class RoutingService implements MessageProducer<NavigationMessage>, Messa
    * Handles embedded routing by listening to router events and sending navigation messages to the connected endpoints.
    * It can be a parent window or another iframe
    * @note - This method has to be called in an injection context
-   * @param options - Optional parameters to control the routing behavior {@see RoutingServiceOptions}.
+   * @param options - Optional parameters to control the routing behavior {@link RoutingServiceOptions}.
    */
   public handleEmbeddedRouting(options?: RoutingServiceOptions): void {
     const subRouteOnly = options?.subRouteOnly ?? false;
     this.router.events.pipe(
       takeUntilDestroyed(),
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),
-      filter((_event) => !this.router.getCurrentNavigation()?.extras?.skipLocationChange),
+      filter((_event) => {
+        const extras = this.router.getCurrentNavigation()?.extras || {};
+        // Navigation triggered by the application host, no need to request it to navigate to the same route
+        return !extras.skipLocationChange && !extras.state?.triggeredByMessage;
+      }),
       map(({ urlAfterRedirects }) => {
-        const channelId = this.router.getCurrentNavigation()?.extras?.state?.channelId;
+        const extras = this.router.getCurrentNavigation()?.extras || {};
+        const { channelId } = extras.state || {};
         const currentRouteRegExp = subRouteOnly && this.activatedRoute.routeConfig?.path && new RegExp('^' + this.activatedRoute.routeConfig.path.replace(/(?=\W)/g, '\\'), 'i');
-        return ({ url: currentRouteRegExp ? urlAfterRedirects.replace(currentRouteRegExp, '') : urlAfterRedirects, channelId });
+        return ({
+          url: currentRouteRegExp ? urlAfterRedirects.replace(currentRouteRegExp, '') : urlAfterRedirects,
+          channelId,
+          replaceUrl: extras.replaceUrl
+        });
       })
-    ).subscribe(({ url, channelId }) => {
-      const messageV10 = {
+    ).subscribe(({ url, channelId, replaceUrl }) => {
+      // Always emit the latest version we produce. The ConsumerManagerService dispatches to the
+      // highest compatible minor a consumer has declared, so v1.0-only peers still navigate
+      // correctly — they just ignore the optional extras.
+      const message: NavigationV1_1 = {
         type: 'navigation',
-        version: '1.0',
-        url
-      } satisfies NavigationV1_0;
+        version: '1.1',
+        url,
+        ...(replaceUrl ? { extras: { replaceUrl: true } } : {})
+      };
       // TODO: sendBest() is not implemented -- https://github.com/AmadeusITGroup/microfrontends/issues/11
+      // When multiple majors are supported, sendBest should receive the latest minor of each
+      // supported major and dispatch to peers according to their declared compatibility.
       if (isEmbedded(this.window)) {
-        this.messageService.send(messageV10);
+        this.messageService.send(message);
+      } else if (channelId === undefined) {
+        this.logger.warn('No channelId provided for navigation message');
       } else {
-        if (channelId === undefined) {
-          this.logger.warn('No channelId provided for navigation message');
-        } else {
-          try {
-            this.messageService.send(messageV10, { to: [channelId] });
-          } catch (error) {
-            this.logger.error('Error sending navigation message', error);
-          }
+        try {
+          this.messageService.send(message, { to: [channelId] });
+        } catch (error) {
+          this.logger.error('Error sending navigation message', error);
         }
       }
     });

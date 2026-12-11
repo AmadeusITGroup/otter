@@ -20,7 +20,7 @@
       "outputs": [
         "{projectRoot}/dist/**/*.mjs",
         "{projectRoot}/dist/**/*.d.mts",
-        "{projectRoot}/dist/**/*.d.mts.map"
+        "{projectRoot}/dist/**/*.map"
       ],
       "options": {
         "script": "build:source"
@@ -28,10 +28,14 @@
       "dependsOn": ["^build"]
     },
     "lint": {},
+    "vitest": {
+      "plugin": "@nx/vitest"
+    },
     "test": {
-      "options": {
-        "passWithNoTests": true
-      }
+      "executor": "nx:noop",
+      "dependsOn": [
+        "vitest"
+      ]
     },
     "test-int": {},
     "prepare-publish": {},

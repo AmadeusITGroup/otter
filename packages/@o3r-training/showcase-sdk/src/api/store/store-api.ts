@@ -3,7 +3,9 @@ import { Api, ApiClient, ApiTypes, computePiiParameterTokens, isJsonMimeType, Pa
 import { SDK_SERVERS } from '../../constants/servers';
 /** Parameters object to StoreApi's deleteOrder function */
 export interface StoreApiDeleteOrderRequestData {
-  /** ID of the order that needs to be deleted */
+  /**
+   * ID of the order that needs to be deleted 
+   */
   'orderId': number;
 }
 /** Parameters object to StoreApi's getInventory function */
@@ -11,13 +13,17 @@ export interface StoreApiGetInventoryRequestData {
 }
 /** Parameters object to StoreApi's getOrderById function */
 export interface StoreApiGetOrderByIdRequestData {
-  /** ID of order that needs to be fetched */
+  /**
+   * ID of order that needs to be fetched 
+   */
   'orderId': number;
 }
 /** Parameters object to StoreApi's placeOrder function */
 export interface StoreApiPlaceOrderRequestData {
-  /**  */
-  'Order'?: Order;
+  /**
+   *  
+   */
+  'orderBody'?: Order;
 }
 export class StoreApi implements Api {
 
@@ -105,7 +111,7 @@ export class StoreApi implements Api {
    * @param data Data to provide to the API call
    * @param metadata Metadata to pass to the API call
    */
-  public async getInventory(data: StoreApiGetInventoryRequestData, metadata?: RequestMetadata<string, 'application/json'>): Promise<{ [key: string]: number; }> {
+  public async getInventory(data: StoreApiGetInventoryRequestData, metadata?: RequestMetadata<string, 'application/json'>): Promise<Record<string, number>> {
     const metadataHeaderAccept = metadata?.headerAccept || 'application/json';
     const headers: { [key: string]: string | undefined } = {
       'Content-Type': metadata?.headerContentType || 'application/json',
@@ -142,7 +148,7 @@ export class StoreApi implements Api {
     const options = await this.client.getRequestOptions(requestOptions);
     const url = this.client.options.enableParameterSerialization ? this.client.prepareUrlWithQueryParams(options.basePath, options.queryParams) : this.client.prepareUrl(options.basePath, options.queryParams);
 
-    const ret = this.client.processCall<{ [key: string]: number; }>(url, options, ApiTypes.DEFAULT, StoreApi.apiName, undefined, 'getInventory');
+    const ret = this.client.processCall<Record<string, number>>(url, options, ApiTypes.DEFAULT, StoreApi.apiName, undefined, 'getInventory');
     return ret;
   }
 
@@ -222,10 +228,11 @@ export class StoreApi implements Api {
     const serverBasePath = selectServerBasePath(this.client.options, operationServers.length > 0 ? operationServers : SDK_SERVERS, this.client.options.logger);
 
     let body: RequestBody = '';
+    const bodyRequestParam = 'orderBody';
     if (headers['Content-Type'] && isJsonMimeType(headers['Content-Type'])) {
-      body = typeof data['Order'] !== 'undefined' ? JSON.stringify(data['Order']) : '{}';
+      body = typeof data[bodyRequestParam] !== 'undefined' ? JSON.stringify(data[bodyRequestParam]) : '{}';
     } else {
-      body = data['Order'] as any;
+      body = data[bodyRequestParam] as any;
     }
 
     let queryParams = {};

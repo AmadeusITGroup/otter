@@ -15,6 +15,8 @@
     "mrmlnc.vscode-scss",
     "nrwl.angular-console",
     "Orta.vscode-jest",
-    "stylelint.vscode-stylelint"
+    "redhat.vscode-yaml",
+    "stylelint.vscode-stylelint",
+    "vitest.explorer"
   ]
 }

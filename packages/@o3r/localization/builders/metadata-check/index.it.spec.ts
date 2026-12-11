@@ -99,23 +99,12 @@ const initTest = async (
     shouldCheckUnusedMigrationData = false,
     prerelease
   } = options || {};
-  const { workspacePath, appName, applicationPath, o3rVersion, isYarnTest } = o3rEnvironment.testEnvironment;
+  const { workspacePath, appName, applicationPath, o3rVersion } = o3rEnvironment.testEnvironment;
   const execAppOptions = { ...getDefaultExecSyncOptions(), cwd: applicationPath };
   const execAppOptionsWorkspace = { ...getDefaultExecSyncOptions(), cwd: workspacePath };
   packageManagerExec({ script: 'ng', args: ['add', `@o3r/extractors@${o3rVersion}`, '--skip-confirmation', '--project-name', appName] }, execAppOptionsWorkspace);
   packageManagerExec({ script: 'ng', args: ['add', `@o3r/localization@${o3rVersion}`, '--skip-confirmation', '--project-name', appName] }, execAppOptionsWorkspace);
-  const versions = getExternalDependenciesVersionRange([
-    'semver',
-    ...(isYarnTest
-      ? [
-        '@yarnpkg/core',
-        '@yarnpkg/fslib',
-        '@yarnpkg/plugin-npm',
-        '@yarnpkg/plugin-pack',
-        '@yarnpkg/cli'
-      ]
-      : [])
-  ], join(__dirname, '..', '..', 'package.json'), {
+  const versions = getExternalDependenciesVersionRange(['semver'], join(__dirname, '..', '..', 'package.json'), {
     warn: jest.fn()
   } as any);
   Object.entries(versions).forEach(([pkgName, pkgVersion]) => packageManagerAdd(`${pkgName}@${pkgVersion}`, execAppOptionsWorkspace));

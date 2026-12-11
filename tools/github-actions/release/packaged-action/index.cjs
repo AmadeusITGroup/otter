@@ -273,7 +273,7 @@ module.exports = function (args, opts) {
 
 /***/ }),
 
-/***/ 699:
+/***/ 289:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 
@@ -413,17 +413,17 @@ class Comparator {
 
 module.exports = Comparator
 
-const parseOptions = __nccwpck_require__(412)
-const { safeRe: re, t } = __nccwpck_require__(271)
-const cmp = __nccwpck_require__(649)
-const debug = __nccwpck_require__(23)
-const SemVer = __nccwpck_require__(107)
-const Range = __nccwpck_require__(278)
+const parseOptions = __nccwpck_require__(410)
+const { safeRe: re, t } = __nccwpck_require__(597)
+const cmp = __nccwpck_require__(304)
+const debug = __nccwpck_require__(789)
+const SemVer = __nccwpck_require__(209)
+const Range = __nccwpck_require__(272)
 
 
 /***/ }),
 
-/***/ 278:
+/***/ 272:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 
@@ -526,6 +526,9 @@ class Range {
   }
 
   parseRange (range) {
+    // strip build metadata so it can't bleed into the version
+    range = range.replace(BUILDSTRIPRE, '')
+
     // memoize range parsing for performance.
     // this is a very hot path, and fully deterministic.
     const memoOpts =
@@ -642,21 +645,25 @@ class Range {
 
 module.exports = Range
 
-const LRU = __nccwpck_require__(815)
+const LRU = __nccwpck_require__(701)
 const cache = new LRU()
 
-const parseOptions = __nccwpck_require__(412)
-const Comparator = __nccwpck_require__(699)
-const debug = __nccwpck_require__(23)
-const SemVer = __nccwpck_require__(107)
+const parseOptions = __nccwpck_require__(410)
+const Comparator = __nccwpck_require__(289)
+const debug = __nccwpck_require__(789)
+const SemVer = __nccwpck_require__(209)
 const {
   safeRe: re,
+  src,
   t,
   comparatorTrimReplace,
   tildeTrimReplace,
   caretTrimReplace,
-} = __nccwpck_require__(271)
-const { FLAG_INCLUDE_PRERELEASE, FLAG_LOOSE } = __nccwpck_require__(157)
+} = __nccwpck_require__(597)
+const { FLAG_INCLUDE_PRERELEASE, FLAG_LOOSE } = __nccwpck_require__(379)
+
+// unbounded global build-metadata stripper used by parseRange
+const BUILDSTRIPRE = new RegExp(src[t.BUILD], 'g')
 
 const isNullSet = c => c.value === '<0.0.0-0'
 const isAny = c => c.value === ''
@@ -987,17 +994,33 @@ const testSet = (set, version, options) => {
 
 /***/ }),
 
-/***/ 107:
+/***/ 209:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 
 
-const debug = __nccwpck_require__(23)
-const { MAX_LENGTH, MAX_SAFE_INTEGER } = __nccwpck_require__(157)
-const { safeRe: re, t } = __nccwpck_require__(271)
+const debug = __nccwpck_require__(789)
+const { MAX_LENGTH, MAX_SAFE_INTEGER } = __nccwpck_require__(379)
+const { safeRe: re, t } = __nccwpck_require__(597)
 
-const parseOptions = __nccwpck_require__(412)
-const { compareIdentifiers } = __nccwpck_require__(980)
+const parseOptions = __nccwpck_require__(410)
+const { compareIdentifiers } = __nccwpck_require__(714)
+
+const isPrereleaseIdentifier = (prerelease, identifier) => {
+  const identifiers = identifier.split('.')
+  if (identifiers.length > prerelease.length) {
+    return false
+  }
+
+  for (let i = 0; i < identifiers.length; i++) {
+    if (compareIdentifiers(prerelease[i], identifiers[i]) !== 0) {
+      return false
+    }
+  }
+
+  return true
+}
+
 class SemVer {
   constructor (version, options) {
     options = parseOptions(options)
@@ -1301,8 +1324,9 @@ class SemVer {
           if (identifierBase === false) {
             prerelease = [identifier]
           }
-          if (compareIdentifiers(this.prerelease[0], identifier) === 0) {
-            if (isNaN(this.prerelease[1])) {
+          if (isPrereleaseIdentifier(this.prerelease, identifier)) {
+            const prereleaseBase = this.prerelease[identifier.split('.').length]
+            if (isNaN(prereleaseBase)) {
               this.prerelease = prerelease
             }
           } else {
@@ -1327,12 +1351,12 @@ module.exports = SemVer
 
 /***/ }),
 
-/***/ 887:
+/***/ 653:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 
 
-const parse = __nccwpck_require__(249)
+const parse = __nccwpck_require__(31)
 const clean = (version, options) => {
   const s = parse(version.trim().replace(/^[=v]+/, ''), options)
   return s ? s.version : null
@@ -1342,17 +1366,17 @@ module.exports = clean
 
 /***/ }),
 
-/***/ 649:
+/***/ 304:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 
 
-const eq = __nccwpck_require__(234)
-const neq = __nccwpck_require__(750)
-const gt = __nccwpck_require__(263)
-const gte = __nccwpck_require__(556)
-const lt = __nccwpck_require__(416)
-const lte = __nccwpck_require__(453)
+const eq = __nccwpck_require__(780)
+const neq = __nccwpck_require__(936)
+const gt = __nccwpck_require__(170)
+const gte = __nccwpck_require__(598)
+const lt = __nccwpck_require__(842)
+const lte = __nccwpck_require__(987)
 
 const cmp = (a, op, b, loose) => {
   switch (op) {
@@ -1403,14 +1427,14 @@ module.exports = cmp
 
 /***/ }),
 
-/***/ 833:
+/***/ 459:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 
 
-const SemVer = __nccwpck_require__(107)
-const parse = __nccwpck_require__(249)
-const { safeRe: re, t } = __nccwpck_require__(271)
+const SemVer = __nccwpck_require__(209)
+const parse = __nccwpck_require__(31)
+const { safeRe: re, t } = __nccwpck_require__(597)
 
 const coerce = (version, options) => {
   if (version instanceof SemVer) {
@@ -1472,12 +1496,12 @@ module.exports = coerce
 
 /***/ }),
 
-/***/ 624:
+/***/ 814:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 
 
-const SemVer = __nccwpck_require__(107)
+const SemVer = __nccwpck_require__(209)
 const compareBuild = (a, b, loose) => {
   const versionA = new SemVer(a, loose)
   const versionB = new SemVer(b, loose)
@@ -1488,24 +1512,24 @@ module.exports = compareBuild
 
 /***/ }),
 
-/***/ 866:
+/***/ 152:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 
 
-const compare = __nccwpck_require__(861)
+const compare = __nccwpck_require__(935)
 const compareLoose = (a, b) => compare(a, b, true)
 module.exports = compareLoose
 
 
 /***/ }),
 
-/***/ 861:
+/***/ 935:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 
 
-const SemVer = __nccwpck_require__(107)
+const SemVer = __nccwpck_require__(209)
 const compare = (a, b, loose) =>
   new SemVer(a, loose).compare(new SemVer(b, loose))
 
@@ -1514,12 +1538,12 @@ module.exports = compare
 
 /***/ }),
 
-/***/ 39:
+/***/ 57:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 
 
-const parse = __nccwpck_require__(249)
+const parse = __nccwpck_require__(31)
 
 const diff = (version1, version2) => {
   const v1 = parse(version1, null, true)
@@ -1572,7 +1596,7 @@ const diff = (version1, version2) => {
     return prefix + 'patch'
   }
 
-  // high and low are preleases
+  // high and low are prereleases
   return 'prerelease'
 }
 
@@ -1581,48 +1605,48 @@ module.exports = diff
 
 /***/ }),
 
-/***/ 234:
+/***/ 780:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 
 
-const compare = __nccwpck_require__(861)
+const compare = __nccwpck_require__(935)
 const eq = (a, b, loose) => compare(a, b, loose) === 0
 module.exports = eq
 
 
 /***/ }),
 
-/***/ 263:
+/***/ 170:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 
 
-const compare = __nccwpck_require__(861)
+const compare = __nccwpck_require__(935)
 const gt = (a, b, loose) => compare(a, b, loose) > 0
 module.exports = gt
 
 
 /***/ }),
 
-/***/ 556:
+/***/ 598:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 
 
-const compare = __nccwpck_require__(861)
+const compare = __nccwpck_require__(935)
 const gte = (a, b, loose) => compare(a, b, loose) >= 0
 module.exports = gte
 
 
 /***/ }),
 
-/***/ 442:
+/***/ 760:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 
 
-const SemVer = __nccwpck_require__(107)
+const SemVer = __nccwpck_require__(209)
 
 const inc = (version, release, options, identifier, identifierBase) => {
   if (typeof (options) === 'string') {
@@ -1645,72 +1669,72 @@ module.exports = inc
 
 /***/ }),
 
-/***/ 416:
+/***/ 842:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 
 
-const compare = __nccwpck_require__(861)
+const compare = __nccwpck_require__(935)
 const lt = (a, b, loose) => compare(a, b, loose) < 0
 module.exports = lt
 
 
 /***/ }),
 
-/***/ 453:
+/***/ 987:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 
 
-const compare = __nccwpck_require__(861)
+const compare = __nccwpck_require__(935)
 const lte = (a, b, loose) => compare(a, b, loose) <= 0
 module.exports = lte
 
 
 /***/ }),
 
-/***/ 351:
+/***/ 881:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 
 
-const SemVer = __nccwpck_require__(107)
+const SemVer = __nccwpck_require__(209)
 const major = (a, loose) => new SemVer(a, loose).major
 module.exports = major
 
 
 /***/ }),
 
-/***/ 899:
+/***/ 565:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 
 
-const SemVer = __nccwpck_require__(107)
+const SemVer = __nccwpck_require__(209)
 const minor = (a, loose) => new SemVer(a, loose).minor
 module.exports = minor
 
 
 /***/ }),
 
-/***/ 750:
+/***/ 936:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 
 
-const compare = __nccwpck_require__(861)
+const compare = __nccwpck_require__(935)
 const neq = (a, b, loose) => compare(a, b, loose) !== 0
 module.exports = neq
 
 
 /***/ }),
 
-/***/ 249:
+/***/ 31:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 
 
-const SemVer = __nccwpck_require__(107)
+const SemVer = __nccwpck_require__(209)
 const parse = (version, options, throwErrors = false) => {
   if (version instanceof SemVer) {
     return version
@@ -1730,24 +1754,24 @@ module.exports = parse
 
 /***/ }),
 
-/***/ 708:
+/***/ 46:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 
 
-const SemVer = __nccwpck_require__(107)
+const SemVer = __nccwpck_require__(209)
 const patch = (a, loose) => new SemVer(a, loose).patch
 module.exports = patch
 
 
 /***/ }),
 
-/***/ 346:
+/***/ 752:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 
 
-const parse = __nccwpck_require__(249)
+const parse = __nccwpck_require__(31)
 const prerelease = (version, options) => {
   const parsed = parse(version, options)
   return (parsed && parsed.prerelease.length) ? parsed.prerelease : null
@@ -1757,36 +1781,36 @@ module.exports = prerelease
 
 /***/ }),
 
-/***/ 573:
+/***/ 671:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 
 
-const compare = __nccwpck_require__(861)
+const compare = __nccwpck_require__(935)
 const rcompare = (a, b, loose) => compare(b, a, loose)
 module.exports = rcompare
 
 
 /***/ }),
 
-/***/ 56:
+/***/ 22:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 
 
-const compareBuild = __nccwpck_require__(624)
+const compareBuild = __nccwpck_require__(814)
 const rsort = (list, loose) => list.sort((a, b) => compareBuild(b, a, loose))
 module.exports = rsort
 
 
 /***/ }),
 
-/***/ 211:
+/***/ 121:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 
 
-const Range = __nccwpck_require__(278)
+const Range = __nccwpck_require__(272)
 const satisfies = (version, range, options) => {
   try {
     range = new Range(range, options)
@@ -1800,24 +1824,79 @@ module.exports = satisfies
 
 /***/ }),
 
-/***/ 392:
+/***/ 230:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 
 
-const compareBuild = __nccwpck_require__(624)
+const compareBuild = __nccwpck_require__(814)
 const sort = (list, loose) => list.sort((a, b) => compareBuild(a, b, loose))
 module.exports = sort
 
 
 /***/ }),
 
-/***/ 420:
+/***/ 328:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 
 
-const parse = __nccwpck_require__(249)
+const parse = __nccwpck_require__(31)
+const constants = __nccwpck_require__(379)
+const SemVer = __nccwpck_require__(209)
+
+const truncate = (version, truncation, options) => {
+  if (!constants.RELEASE_TYPES.includes(truncation)) {
+    return null
+  }
+
+  const clonedVersion = cloneInputVersion(version, options)
+  return clonedVersion && doTruncation(clonedVersion, truncation)
+}
+
+const cloneInputVersion = (version, options) => {
+  const versionStringToParse = (
+    version instanceof SemVer ? version.version : version
+  )
+
+  return parse(versionStringToParse, options)
+}
+
+const doTruncation = (version, truncation) => {
+  if (isPrerelease(truncation)) {
+    return version.version
+  }
+
+  version.prerelease = []
+
+  switch (truncation) {
+    case 'major':
+      version.minor = 0
+      version.patch = 0
+      break
+    case 'minor':
+      version.patch = 0
+      break
+  }
+
+  return version.format()
+}
+
+const isPrerelease = (type) => {
+  return type.startsWith('pre')
+}
+
+module.exports = truncate
+
+
+/***/ }),
+
+/***/ 62:
+/***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
+
+
+
+const parse = __nccwpck_require__(31)
 const valid = (version, options) => {
   const v = parse(version, options)
   return v ? v.version : null
@@ -1827,53 +1906,54 @@ module.exports = valid
 
 /***/ }),
 
-/***/ 792:
+/***/ 974:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 
 
 // just pre-load all the stuff that index.js lazily exports
-const internalRe = __nccwpck_require__(271)
-const constants = __nccwpck_require__(157)
-const SemVer = __nccwpck_require__(107)
-const identifiers = __nccwpck_require__(980)
-const parse = __nccwpck_require__(249)
-const valid = __nccwpck_require__(420)
-const clean = __nccwpck_require__(887)
-const inc = __nccwpck_require__(442)
-const diff = __nccwpck_require__(39)
-const major = __nccwpck_require__(351)
-const minor = __nccwpck_require__(899)
-const patch = __nccwpck_require__(708)
-const prerelease = __nccwpck_require__(346)
-const compare = __nccwpck_require__(861)
-const rcompare = __nccwpck_require__(573)
-const compareLoose = __nccwpck_require__(866)
-const compareBuild = __nccwpck_require__(624)
-const sort = __nccwpck_require__(392)
-const rsort = __nccwpck_require__(56)
-const gt = __nccwpck_require__(263)
-const lt = __nccwpck_require__(416)
-const eq = __nccwpck_require__(234)
-const neq = __nccwpck_require__(750)
-const gte = __nccwpck_require__(556)
-const lte = __nccwpck_require__(453)
-const cmp = __nccwpck_require__(649)
-const coerce = __nccwpck_require__(833)
-const Comparator = __nccwpck_require__(699)
-const Range = __nccwpck_require__(278)
-const satisfies = __nccwpck_require__(211)
-const toComparators = __nccwpck_require__(454)
-const maxSatisfying = __nccwpck_require__(353)
-const minSatisfying = __nccwpck_require__(592)
-const minVersion = __nccwpck_require__(986)
-const validRange = __nccwpck_require__(225)
-const outside = __nccwpck_require__(243)
-const gtr = __nccwpck_require__(804)
-const ltr = __nccwpck_require__(821)
-const intersects = __nccwpck_require__(265)
-const simplifyRange = __nccwpck_require__(508)
-const subset = __nccwpck_require__(169)
+const internalRe = __nccwpck_require__(597)
+const constants = __nccwpck_require__(379)
+const SemVer = __nccwpck_require__(209)
+const identifiers = __nccwpck_require__(714)
+const parse = __nccwpck_require__(31)
+const valid = __nccwpck_require__(62)
+const clean = __nccwpck_require__(653)
+const inc = __nccwpck_require__(760)
+const diff = __nccwpck_require__(57)
+const major = __nccwpck_require__(881)
+const minor = __nccwpck_require__(565)
+const patch = __nccwpck_require__(46)
+const prerelease = __nccwpck_require__(752)
+const compare = __nccwpck_require__(935)
+const rcompare = __nccwpck_require__(671)
+const compareLoose = __nccwpck_require__(152)
+const compareBuild = __nccwpck_require__(814)
+const sort = __nccwpck_require__(230)
+const rsort = __nccwpck_require__(22)
+const gt = __nccwpck_require__(170)
+const lt = __nccwpck_require__(842)
+const eq = __nccwpck_require__(780)
+const neq = __nccwpck_require__(936)
+const gte = __nccwpck_require__(598)
+const lte = __nccwpck_require__(987)
+const cmp = __nccwpck_require__(304)
+const coerce = __nccwpck_require__(459)
+const truncate = __nccwpck_require__(328)
+const Comparator = __nccwpck_require__(289)
+const Range = __nccwpck_require__(272)
+const satisfies = __nccwpck_require__(121)
+const toComparators = __nccwpck_require__(112)
+const maxSatisfying = __nccwpck_require__(955)
+const minSatisfying = __nccwpck_require__(777)
+const minVersion = __nccwpck_require__(988)
+const validRange = __nccwpck_require__(327)
+const outside = __nccwpck_require__(770)
+const gtr = __nccwpck_require__(678)
+const ltr = __nccwpck_require__(395)
+const intersects = __nccwpck_require__(275)
+const simplifyRange = __nccwpck_require__(706)
+const subset = __nccwpck_require__(368)
 module.exports = {
   parse,
   valid,
@@ -1898,6 +1978,7 @@ module.exports = {
   lte,
   cmp,
   coerce,
+  truncate,
   Comparator,
   Range,
   satisfies,
@@ -1925,7 +2006,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 157:
+/***/ 379:
 /***/ ((module) => {
 
 
@@ -1969,7 +2050,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 23:
+/***/ 789:
 /***/ ((module) => {
 
 
@@ -1987,7 +2068,7 @@ module.exports = debug
 
 /***/ }),
 
-/***/ 980:
+/***/ 714:
 /***/ ((module) => {
 
 
@@ -2023,7 +2104,7 @@ module.exports = {
 
 /***/ }),
 
-/***/ 815:
+/***/ 701:
 /***/ ((module) => {
 
 
@@ -2072,7 +2153,7 @@ module.exports = LRUCache
 
 /***/ }),
 
-/***/ 412:
+/***/ 410:
 /***/ ((module) => {
 
 
@@ -2096,7 +2177,7 @@ module.exports = parseOptions
 
 /***/ }),
 
-/***/ 271:
+/***/ 597:
 /***/ ((module, exports, __nccwpck_require__) => {
 
 
@@ -2105,8 +2186,8 @@ const {
   MAX_SAFE_COMPONENT_LENGTH,
   MAX_SAFE_BUILD_LENGTH,
   MAX_LENGTH,
-} = __nccwpck_require__(157)
-const debug = __nccwpck_require__(23)
+} = __nccwpck_require__(379)
+const debug = __nccwpck_require__(789)
 exports = module.exports = {}
 
 // The actual regexps go on exports.re
@@ -2179,8 +2260,8 @@ createToken('MAINVERSIONLOOSE', `(${src[t.NUMERICIDENTIFIERLOOSE]})\\.` +
 
 // ## Pre-release Version Identifier
 // A numeric identifier, or a non-numeric identifier.
-// Non-numberic identifiers include numberic identifiers but can be longer.
-// Therefore non-numberic identifiers must go first.
+// Non-numeric identifiers include numeric identifiers but can be longer.
+// Therefore non-numeric identifiers must go first.
 
 createToken('PRERELEASEIDENTIFIER', `(?:${src[t.NONNUMERICIDENTIFIER]
 }|${src[t.NUMERICIDENTIFIER]})`)
@@ -2237,7 +2318,7 @@ createToken('LOOSE', `^${src[t.LOOSEPLAIN]}$`)
 createToken('GTLT', '((?:<|>)?=?)')
 
 // Something like "2.*" or "1.2.x".
-// Note that "x.x" is a valid xRange identifer, meaning "any version"
+// Note that "x.x" is a valid xRange identifier, meaning "any version"
 // Only the first item is strictly required.
 createToken('XRANGEIDENTIFIERLOOSE', `${src[t.NUMERICIDENTIFIERLOOSE]}|x|X|\\*`)
 createToken('XRANGEIDENTIFIER', `${src[t.NUMERICIDENTIFIER]}|x|X|\\*`)
@@ -2326,25 +2407,25 @@ createToken('GTE0PRE', '^\\s*>=\\s*0\\.0\\.0-0\\s*$')
 
 /***/ }),
 
-/***/ 804:
+/***/ 678:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 
 
 // Determine if version is greater than all the versions possible in the range.
-const outside = __nccwpck_require__(243)
+const outside = __nccwpck_require__(770)
 const gtr = (version, range, options) => outside(version, range, '>', options)
 module.exports = gtr
 
 
 /***/ }),
 
-/***/ 265:
+/***/ 275:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 
 
-const Range = __nccwpck_require__(278)
+const Range = __nccwpck_require__(272)
 const intersects = (r1, r2, options) => {
   r1 = new Range(r1, options)
   r2 = new Range(r2, options)
@@ -2355,12 +2436,12 @@ module.exports = intersects
 
 /***/ }),
 
-/***/ 821:
+/***/ 395:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 
 
-const outside = __nccwpck_require__(243)
+const outside = __nccwpck_require__(770)
 // Determine if version is less than all the versions possible in the range
 const ltr = (version, range, options) => outside(version, range, '<', options)
 module.exports = ltr
@@ -2368,13 +2449,13 @@ module.exports = ltr
 
 /***/ }),
 
-/***/ 353:
+/***/ 955:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 
 
-const SemVer = __nccwpck_require__(107)
-const Range = __nccwpck_require__(278)
+const SemVer = __nccwpck_require__(209)
+const Range = __nccwpck_require__(272)
 
 const maxSatisfying = (versions, range, options) => {
   let max = null
@@ -2402,13 +2483,13 @@ module.exports = maxSatisfying
 
 /***/ }),
 
-/***/ 592:
+/***/ 777:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 
 
-const SemVer = __nccwpck_require__(107)
-const Range = __nccwpck_require__(278)
+const SemVer = __nccwpck_require__(209)
+const Range = __nccwpck_require__(272)
 const minSatisfying = (versions, range, options) => {
   let min = null
   let minSV = null
@@ -2435,14 +2516,14 @@ module.exports = minSatisfying
 
 /***/ }),
 
-/***/ 986:
+/***/ 988:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 
 
-const SemVer = __nccwpck_require__(107)
-const Range = __nccwpck_require__(278)
-const gt = __nccwpck_require__(263)
+const SemVer = __nccwpck_require__(209)
+const Range = __nccwpck_require__(272)
+const gt = __nccwpck_require__(170)
 
 const minVersion = (range, loose) => {
   range = new Range(range, loose)
@@ -2505,20 +2586,20 @@ module.exports = minVersion
 
 /***/ }),
 
-/***/ 243:
+/***/ 770:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 
 
-const SemVer = __nccwpck_require__(107)
-const Comparator = __nccwpck_require__(699)
+const SemVer = __nccwpck_require__(209)
+const Comparator = __nccwpck_require__(289)
 const { ANY } = Comparator
-const Range = __nccwpck_require__(278)
-const satisfies = __nccwpck_require__(211)
-const gt = __nccwpck_require__(263)
-const lt = __nccwpck_require__(416)
-const lte = __nccwpck_require__(453)
-const gte = __nccwpck_require__(556)
+const Range = __nccwpck_require__(272)
+const satisfies = __nccwpck_require__(121)
+const gt = __nccwpck_require__(170)
+const lt = __nccwpck_require__(842)
+const lte = __nccwpck_require__(987)
+const gte = __nccwpck_require__(598)
 
 const outside = (version, range, hilo, options) => {
   version = new SemVer(version, options)
@@ -2594,7 +2675,7 @@ module.exports = outside
 
 /***/ }),
 
-/***/ 508:
+/***/ 706:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 
@@ -2602,8 +2683,8 @@ module.exports = outside
 // given a set of versions and a range, create a "simplified" range
 // that includes the same versions that the original range does
 // If the original range is shorter than the simplified one, return that.
-const satisfies = __nccwpck_require__(211)
-const compare = __nccwpck_require__(861)
+const satisfies = __nccwpck_require__(121)
+const compare = __nccwpck_require__(935)
 module.exports = (versions, range, options) => {
   const set = []
   let first = null
@@ -2650,16 +2731,16 @@ module.exports = (versions, range, options) => {
 
 /***/ }),
 
-/***/ 169:
+/***/ 368:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 
 
-const Range = __nccwpck_require__(278)
-const Comparator = __nccwpck_require__(699)
+const Range = __nccwpck_require__(272)
+const Comparator = __nccwpck_require__(289)
 const { ANY } = Comparator
-const satisfies = __nccwpck_require__(211)
-const compare = __nccwpck_require__(861)
+const satisfies = __nccwpck_require__(121)
+const compare = __nccwpck_require__(935)
 
 // Complex range `r1 || r2 || ...` is a subset of `R1 || R2 || ...` iff:
 // - Every simple range `r1, r2, ...` is a null set, OR
@@ -2693,7 +2774,7 @@ const compare = __nccwpck_require__(861)
 // - If LT
 //   - If LT.semver is greater than any < or <= comp in C, return false
 //   - If LT is <=, and LT.semver does not satisfy every C, return false
-//   - If GT.semver has a prerelease, and not in prerelease mode
+//   - If LT.semver has a prerelease, and not in prerelease mode
 //     - If no C has a prerelease and the LT.semver tuple, return false
 // - Else return true
 
@@ -2829,7 +2910,7 @@ const simpleSubset = (sub, dom, options) => {
         if (higher === c && higher !== gt) {
           return false
         }
-      } else if (gt.operator === '>=' && !satisfies(gt.semver, String(c), options)) {
+      } else if (gt.operator === '>=' && !c.test(gt.semver)) {
         return false
       }
     }
@@ -2847,7 +2928,7 @@ const simpleSubset = (sub, dom, options) => {
         if (lower === c && lower !== lt) {
           return false
         }
-      } else if (lt.operator === '<=' && !satisfies(lt.semver, String(c), options)) {
+      } else if (lt.operator === '<=' && !c.test(lt.semver)) {
         return false
       }
     }
@@ -2906,12 +2987,12 @@ module.exports = subset
 
 /***/ }),
 
-/***/ 454:
+/***/ 112:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 
 
-const Range = __nccwpck_require__(278)
+const Range = __nccwpck_require__(272)
 
 // Mostly just for testing and legacy API reasons
 const toComparators = (range, options) =>
@@ -2923,12 +3004,12 @@ module.exports = toComparators
 
 /***/ }),
 
-/***/ 225:
+/***/ 327:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
 
 
-const Range = __nccwpck_require__(278)
+const Range = __nccwpck_require__(272)
 const validRange = (range, options) => {
   try {
     // Return '*' instead of '' so that truthiness works.
@@ -2949,7 +3030,7 @@ module.exports = validRange
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.getPreviousVersion = getPreviousVersion;
-const semver_1 = __nccwpck_require__(792);
+const semver_1 = __nccwpck_require__(974);
 /**
  * Returns the previous version
  * @param versionInput
@@ -2987,7 +3068,7 @@ async function getPreviousVersion(versionInput) {
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.isLatest = isLatest;
-const semver_1 = __nccwpck_require__(792);
+const semver_1 = __nccwpck_require__(974);
 /**
  * Returns true if the version is the latest
  * @param versionInput

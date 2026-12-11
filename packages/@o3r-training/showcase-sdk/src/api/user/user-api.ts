@@ -3,29 +3,41 @@ import { Api, ApiClient, ApiTypes, computePiiParameterTokens, isJsonMimeType, Pa
 import { SDK_SERVERS } from '../../constants/servers';
 /** Parameters object to UserApi's createUser function */
 export interface UserApiCreateUserRequestData {
-  /** Created user object */
-  'User'?: User;
+  /**
+   * Created user object 
+   */
+  'contentUser'?: User;
 }
 /** Parameters object to UserApi's createUsersWithListInput function */
 export interface UserApiCreateUsersWithListInputRequestData {
-  /** List of Users */
-  'User'?: User[];
+  /**
+   * List of Users 
+   */
+  'contentUser'?: User[];
 }
 /** Parameters object to UserApi's deleteUser function */
 export interface UserApiDeleteUserRequestData {
-  /** The name that needs to be deleted */
+  /**
+   * The name that needs to be deleted 
+   */
   'username': string;
 }
 /** Parameters object to UserApi's getUserByName function */
 export interface UserApiGetUserByNameRequestData {
-  /** The name that needs to be fetched. Use user1 for testing.  */
+  /**
+   * The name that needs to be fetched. Use user1 for testing.  
+   */
   'username': string;
 }
 /** Parameters object to UserApi's loginUser function */
 export interface UserApiLoginUserRequestData {
-  /** The user name for login */
+  /**
+   * The user name for login 
+   */
   'username'?: string;
-  /** The password for login in clear text */
+  /**
+   * The password for login in clear text 
+   */
   'password'?: string;
 }
 /** Parameters object to UserApi's logoutUser function */
@@ -33,10 +45,14 @@ export interface UserApiLogoutUserRequestData {
 }
 /** Parameters object to UserApi's updateUser function */
 export interface UserApiUpdateUserRequestData {
-  /** name that needs to be updated */
+  /**
+   * name that needs to be updated 
+   */
   'username': string;
-  /** Update an existent user in the store */
-  'User'?: User;
+  /**
+   * Update an existent user in the store 
+   */
+  'contentUser'?: User;
 }
 export class UserApi implements Api {
 
@@ -80,10 +96,11 @@ export class UserApi implements Api {
     const serverBasePath = selectServerBasePath(this.client.options, operationServers.length > 0 ? operationServers : SDK_SERVERS, this.client.options.logger);
 
     let body: RequestBody = '';
+    const bodyRequestParam = 'contentUser';
     if (headers['Content-Type'] && isJsonMimeType(headers['Content-Type'])) {
-      body = typeof data['User'] !== 'undefined' ? JSON.stringify(data['User']) : '{}';
+      body = typeof data[bodyRequestParam] !== 'undefined' ? JSON.stringify(data[bodyRequestParam]) : '{}';
     } else {
-      body = data['User'] as any;
+      body = data[bodyRequestParam] as any;
     }
 
     let queryParams = {};
@@ -132,10 +149,11 @@ export class UserApi implements Api {
     const serverBasePath = selectServerBasePath(this.client.options, operationServers.length > 0 ? operationServers : SDK_SERVERS, this.client.options.logger);
 
     let body: RequestBody = '';
+    const bodyRequestParam = 'contentUser';
     if (headers['Content-Type'] && isJsonMimeType(headers['Content-Type'])) {
-      body = typeof data['User'] !== 'undefined' ? JSON.stringify(data['User']) : '[]';
+      body = typeof data[bodyRequestParam] !== 'undefined' ? JSON.stringify(data[bodyRequestParam]) : '[]';
     } else {
-      body = data['User'] as any;
+      body = data[bodyRequestParam] as any;
     }
 
     let queryParams = {};
@@ -228,7 +246,7 @@ export class UserApi implements Api {
    * @param data Data to provide to the API call
    * @param metadata Metadata to pass to the API call
    */
-  public async getUserByName(data: UserApiGetUserByNameRequestData, metadata?: RequestMetadata<string, 'application/xml' | 'application/json'>): Promise<User> {
+  public async getUserByName(data: UserApiGetUserByNameRequestData, metadata?: RequestMetadata<string, 'application/json' | 'application/xml'>): Promise<User> {
     const metadataHeaderAccept = metadata?.headerAccept || 'application/json';
     const headers: { [key: string]: string | undefined } = {
       'Content-Type': metadata?.headerContentType || 'application/json',
@@ -400,10 +418,11 @@ export class UserApi implements Api {
     const serverBasePath = selectServerBasePath(this.client.options, operationServers.length > 0 ? operationServers : SDK_SERVERS, this.client.options.logger);
 
     let body: RequestBody = '';
+    const bodyRequestParam = 'contentUser';
     if (headers['Content-Type'] && isJsonMimeType(headers['Content-Type'])) {
-      body = typeof data['User'] !== 'undefined' ? JSON.stringify(data['User']) : '{}';
+      body = typeof data[bodyRequestParam] !== 'undefined' ? JSON.stringify(data[bodyRequestParam]) : '{}';
     } else {
-      body = data['User'] as any;
+      body = data[bodyRequestParam] as any;
     }
 
     let queryParams = {};

@@ -1,4 +1,4 @@
-openapi: 3.0.2
+openapi: 3.1.0
 
 servers:
   - url: 'https://{environment}/v3'
@@ -375,6 +375,7 @@ paths:
         '405':
           description: Invalid input
       requestBody:
+        x-body-param-name: "orderBody"
         content:
           application/json:
             schema:
@@ -785,7 +786,9 @@ components:
             xml:
               name: tag
         status:
-          type: string
+          type:
+            - string
+            - "null"
           description: pet status in the store
           enum:
             - available

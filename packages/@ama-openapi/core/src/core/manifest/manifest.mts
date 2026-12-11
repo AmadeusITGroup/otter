@@ -47,6 +47,12 @@ export interface Model {
   /** Path to the model in the artifact */
   path?: string;
 
+  /** Inner path within the model file */
+  innerPath?: string;
+
+  /** Path to the model file in the artifact */
+  filePath?: string;
+
   /**
    * Transforms to apply to the model
    * Note that for each transform object, a new definition will be generated
@@ -54,8 +60,13 @@ export interface Model {
   transform?: TransformOrReference;
 }
 
+export interface PatternsModel {
+  /** Pattern to match model paths in the artifact. The pattern is a regex applied on the full path of the model (i.e., "models/ExampleModel.v1.yaml#/components/schemas/Example") */
+  patterns: string | string[];
+}
+
 /** List of supported types for an Model */
-export type SupportedModelTypes = string | Model | boolean;
+export type SupportedModelTypes = string | Model | boolean | PatternsModel;
 
 /** Models dependencies */
 export type Models = Record<string, SupportedModelTypes | SupportedModelTypes[]>;
@@ -88,6 +99,14 @@ const isValidManifest = async (manifest: any, manifestPath: string, logger?: Log
   }
 
   return true;
+};
+
+/**
+ * Check if the model is a PatternsModel
+ * @param model Model to check
+ */
+export const isPatternsModel = (model: SupportedModelTypes): model is PatternsModel => {
+  return typeof model === 'object' && model !== null && 'patterns' in model;
 };
 
 /**

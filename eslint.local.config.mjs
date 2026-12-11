@@ -1,8 +1,19 @@
+import {
+  dirname,
+  join,
+} from 'node:path';
+import {
+  fileURLToPath,
+} from 'node:url';
 import o3rPlugin from '@o3r/eslint-plugin';
 import {
   defineConfig,
 } from 'eslint/config';
 import yamlParser from 'yaml-eslint-parser';
+
+const __filename = fileURLToPath(import.meta.url);
+// __dirname is not defined in ES module scope
+const __dirname = dirname(__filename);
 
 export default defineConfig([
   {
@@ -38,11 +49,10 @@ export default defineConfig([
       '@o3r/json-dependency-versions-harmonize': [
         'error',
         {
-          ignoredPackages: [
-            '@o3r/build-helpers',
-            '@o3r/workspace-helpers'
+          ignoredDependencies: [
+            'npm',
+            'globby'
           ],
-          ignoredDependencies: ['npm'],
           alignPeerDependencies: false,
           alignEngines: true
         }
@@ -62,6 +72,17 @@ export default defineConfig([
           allowedTags: ['access:private', 'hook:postinstall']
         }
       ]
+    }
+  },
+  {
+    name: '@o3r/framework/config-ts',
+    files: ['*.{m,c,}ts'],
+    languageOptions: {
+      parserOptions: {
+        project: join(__dirname, '/tsconfig.eslint.json')
+      },
+      sourceType: 'module',
+      ecmaVersion: 12
     }
   }
 ]);

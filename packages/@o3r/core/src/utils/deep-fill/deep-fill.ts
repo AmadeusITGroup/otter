@@ -6,14 +6,14 @@ export interface PrimitiveReviverMapper<T = any> {
   /**
    * Construct the primitive type if needed
    * @param data to be constructed
-   * @default {@see defaultConstruct}
+   * @default {@link defaultConstruct}
    */
   construct?: (data: any) => T;
 }
 
 const defaultConstruct = (data: any) => data;
 
-const isDate = (data: any) => data instanceof Date && !Number.isNaN(data as any);
+const isDate = (data: any) => data instanceof Date && !Number.isNaN(data);
 
 /**
  * Check if an object is not an array or a date

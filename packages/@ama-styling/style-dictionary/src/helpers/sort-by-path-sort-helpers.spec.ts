@@ -2,6 +2,11 @@ import type {
   TransformedToken,
 } from 'style-dictionary/types';
 import {
+  describe,
+  expect,
+  it,
+} from 'vitest';
+import {
   sortByPath,
 } from './sort-by-path-sort-helpers.mjs';
 
@@ -18,7 +23,7 @@ describe('sortByPath', () => {
       }
     ] as TransformedToken[];
 
-    const res = tokens.sort(sortByPath);
+    const res = tokens.toSorted(sortByPath);
     expect(res.length).toBe(2);
     expect(res[0].name).toBe('my.var.a');
     expect(res[1].name).toBe('my.var.z');
@@ -40,7 +45,7 @@ describe('sortByPath', () => {
       }
     ] as TransformedToken[];
 
-    const res = tokens.sort(sortByPath);
+    const res = tokens.toSorted(sortByPath);
     expect(res.length).toBe(3);
     expect(res[0].name).toBe('my.var');
     expect(res[1].name).toBe('my.var.a');
@@ -67,7 +72,7 @@ describe('sortByPath', () => {
       }
     ] as TransformedToken[];
 
-    const res = tokens.sort(sortByPath);
+    const res = tokens.toSorted(sortByPath);
     expect(res.length).toBe(4);
     expect(res[0].name).toBe('my.var');
     expect(res[1].name).toBe('my.var.00');
@@ -95,7 +100,7 @@ describe('sortByPath', () => {
       }
     ] as TransformedToken[];
 
-    const res = tokens.sort(sortByPath);
+    const res = tokens.toSorted(sortByPath);
     expect(res.length).toBe(4);
     expect(res[0].name).toBe('my.var');
     expect(res[1].name).toBe('my.var.00');

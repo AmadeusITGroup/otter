@@ -20,7 +20,6 @@
         "expose-renovate"
       ]
     },
-    "set-version": {},
     "expose-schemas": {},
     "expose-renovate": {},
     "compile": {
@@ -30,10 +29,14 @@
       }
     },
     "lint": {},
+    "vitest": {
+      "plugin": "@nx/vitest"
+    },
     "test": {
-      "options": {
-        "jestConfig": "{projectRoot}/jest.config.cjs"
-      }
+      "executor": "nx:noop",
+      "dependsOn": [
+        "vitest"
+      ]
     },
     "prepare-publish": {},
     "publish": {},

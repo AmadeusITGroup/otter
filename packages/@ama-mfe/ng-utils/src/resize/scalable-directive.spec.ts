@@ -80,6 +80,7 @@ describe('ScalableDirective', () => {
     newHeightFromChannelSignal.set({ height: 300, channelId });
     const rendererSpy = jest.spyOn(renderer, 'setStyle');
     parentComponentFixture.componentInstance.scalableValue = channelId;
+    parentComponentFixture.changeDetectorRef.markForCheck();
     parentComponentFixture.detectChanges();
     expect(rendererSpy).toHaveBeenCalledWith(directiveEl.nativeElement, 'min-height', '300px');
     rendererSpy.mockClear();
@@ -91,6 +92,7 @@ describe('ScalableDirective', () => {
     const rendererSpy = jest.spyOn(renderer, 'setStyle');
     parentComponentFixture.componentInstance.scalableValue = undefined;
     parentComponentFixture.componentInstance.connect = channelId;
+    parentComponentFixture.changeDetectorRef.markForCheck();
     parentComponentFixture.detectChanges();
     expect(rendererSpy).toHaveBeenCalledWith(directiveEl.nativeElement, 'min-height', '400px');
     rendererSpy.mockClear();
@@ -103,6 +105,7 @@ describe('ScalableDirective', () => {
     const rendererSpy = jest.spyOn(renderer, 'setStyle');
     parentComponentFixture.componentInstance.scalableValue = scalableChannelId;
     parentComponentFixture.componentInstance.connect = connectChannelId;
+    parentComponentFixture.changeDetectorRef.markForCheck();
     parentComponentFixture.detectChanges();
     expect(rendererSpy).toHaveBeenCalledWith(directiveEl.nativeElement, 'min-height', '400px');
     rendererSpy.mockClear();
@@ -115,6 +118,7 @@ describe('ScalableDirective', () => {
     const rendererSpy = jest.spyOn(renderer, 'setStyle');
     parentComponentFixture.componentInstance.scalableValue = 'not-matching-channel-id';
     parentComponentFixture.componentInstance.connect = connectChannelId;
+    parentComponentFixture.changeDetectorRef.markForCheck();
     parentComponentFixture.detectChanges();
     // Note: The directive may still apply height from availableHeight (viewport),
     // so we check that the specific channel-based height was NOT applied
@@ -127,10 +131,9 @@ describe('ScalableDirective', () => {
     newHeightFromChannelSignal.set(undefined);
     const rendererSpy = jest.spyOn(renderer, 'setStyle');
     parentComponentFixture.componentInstance.scalableValue = channelId;
+    parentComponentFixture.changeDetectorRef.markForCheck();
     parentComponentFixture.detectChanges();
-    // Note: The directive may still apply height from availableHeight (viewport),
-    // so we check that undefined was NOT applied as a height value
-    expect(rendererSpy).not.toHaveBeenCalledWith(directiveEl.nativeElement, 'min-height', 'undefinedpx');
+    expect(rendererSpy).not.toHaveBeenCalled();
     rendererSpy.mockClear();
   });
 
@@ -138,7 +141,7 @@ describe('ScalableDirective', () => {
     const channelId = 'test-channel';
     const rendererSpy = jest.spyOn(renderer, 'setStyle');
 
-    newHeightFromChannelSignal.set({ channelId, height: undefined as unknown as number });
+    newHeightFromChannelSignal.set({ channelId, height: undefined });
     parentComponentFixture.componentInstance.scalableValue = channelId;
     parentComponentFixture.changeDetectorRef.markForCheck();
     parentComponentFixture.detectChanges();
@@ -264,6 +267,39 @@ describe('ScalableDirective - Window Resize Handling', () => {
 
     // The directive should apply the new available height (1200 - 100 = 1100px)
     expect(rendererSpy).toHaveBeenCalledWith(directiveEl.nativeElement, 'min-height', '1100px');
+    rendererSpy.mockClear();
+  });
+
+  it('should use the sub-pixel viewport height from visualViewport instead of the rounded window.innerHeight', () => {
+    const mockRect = { top: 0, bottom: 0, left: 0, right: 0, width: 0, height: 0, x: 0, y: 0, toJSON: () => ({}) };
+    jest.spyOn(directiveEl.nativeElement, 'getBoundingClientRect').mockReturnValue(mockRect);
+
+    // window.innerHeight rounds 677.6 to 678, which would overestimate the available space
+    Object.defineProperty(window, 'innerHeight', { value: 678, configurable: true });
+    Object.defineProperty(window, 'visualViewport', { value: { height: 677.6, scale: 1 }, configurable: true });
+
+    window.dispatchEvent(new Event('resize'));
+    parentComponentFixture.detectChanges();
+    TestBed.tick();
+
+    expect(rendererSpy).toHaveBeenCalledWith(directiveEl.nativeElement, 'min-height', '677px');
+    expect(rendererSpy).not.toHaveBeenCalledWith(directiveEl.nativeElement, 'min-height', '678px');
+    rendererSpy.mockClear();
+  });
+
+  it('should floor the available height when the element top is a sub-pixel value', () => {
+    const mockRect = { top: 100.4, bottom: 0, left: 0, right: 0, width: 0, height: 0, x: 0, y: 0, toJSON: () => ({}) };
+    jest.spyOn(directiveEl.nativeElement, 'getBoundingClientRect').mockReturnValue(mockRect);
+
+    Object.defineProperty(window, 'innerHeight', { value: 900, configurable: true });
+    Object.defineProperty(window, 'visualViewport', { value: undefined, configurable: true });
+
+    window.dispatchEvent(new Event('resize'));
+    parentComponentFixture.detectChanges();
+    TestBed.tick();
+
+    // 900 - 100.4 = 799.6 -> 799
+    expect(rendererSpy).toHaveBeenCalledWith(directiveEl.nativeElement, 'min-height', '799px');
     rendererSpy.mockClear();
   });
 });
