@@ -60,7 +60,7 @@
     "typescript": "~6.0.3",
     "typescript-eslint": "~8.74.0",
     "url-loader": "^4.1.1",
-    "webpack": "~5.112.0",
+    "webpack": "~5.113.0",
     "webpack-cli": "~6.0.0"
   },
   "engines": {

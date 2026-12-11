@@ -148,5 +148,5 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./tools/github-actions/setup
-      - uses: AmadeusITGroup/ai-primitives-hub/github-actions/validate-collections@9a7c4131bd6e6a9f676fadd65262572371146894 # v0.0.43
+      - uses: AmadeusITGroup/ai-primitives-hub/github-actions/validate-collections@f59c941a935e4f9f43e69500ab83ee41c7eafada # v0.1.0
       - run: node tools/@o3r/workspace-helpers/scripts/check-plugin-marketplace-sync.mjs
