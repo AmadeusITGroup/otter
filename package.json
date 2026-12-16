@@ -313,7 +313,7 @@
     "rxjs": "^7.8.1",
     "sass": "~1.107.0",
     "sass-loader": "^16.0.0",
-    "semver": "^7.5.2",
+    "semver": "^7.8.6",
     "source-map-js": "^1.2.1",
     "stylelint": "~16.26.0",
     "stylelint-scss": "~6.14.0",

@@ -50,7 +50,7 @@
     "@ama-sdk/core": "workspace:~",
     "@ama-styling/figma-sdk": "workspace:~",
     "@o3r/schematics": "workspace:~",
-    "semver": "^7.5.2",
+    "semver": "^7.8.6",
     "tslib": "^2.6.2",
     "yargs": "~18.2.0"
   },
@@ -92,7 +92,7 @@
     "jest-junit": "~16.0.0",
     "jsonc-eslint-parser": "~2.4.0",
     "nx": "~23.3.0",
-    "semver": "^7.5.2",
+    "semver": "^7.8.6",
     "ts-jest": "~29.4.13",
     "type-fest": "^5.3.1",
     "typescript": "~6.0.3",
