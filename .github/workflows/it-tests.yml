@@ -108,11 +108,12 @@ jobs:
       - name: Setup verdaccio once for all tests
         id: setup-verdaccio
         run: |
-          unzip -q -n verdaccio.zip
           if [ "$RUNNER_OS" == "Linux" ]; then
+            unzip -q -n verdaccio.zip
             chmod a+rwx -R ./.verdaccio/storage
             yarn verdaccio:start-persistent
           elif [ "$RUNNER_OS" == "Windows" ]; then
+            7z x -aos verdaccio.zip
             yarn verdaccio --config $GITHUB_WORKSPACE\\.verdaccio\\conf\\config-without-docker.yaml --listen http://127.0.0.1:4873 &
             yarn wait-on http://127.0.0.1:4873 -t 180000
           fi
