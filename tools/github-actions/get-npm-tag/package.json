@@ -18,7 +18,7 @@
     "@actions/core": "^2.0.0",
     "@actions/exec": "^2.0.0",
     "@actions/github": "^6.0.0",
-    "semver": "^7.5.2"
+    "semver": "^7.8.6"
   },
   "devDependencies": {
     "@angular/cli": "~22.2.0",

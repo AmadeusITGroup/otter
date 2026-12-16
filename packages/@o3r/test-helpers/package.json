@@ -35,7 +35,7 @@
   },
   "dependencies": {
     "globby": "^11.1.0",
-    "semver": "^7.5.2",
+    "semver": "^7.8.6",
     "tslib": "^2.6.2"
   },
   "sideEffects": false,
@@ -79,7 +79,7 @@
     "jsonc-eslint-parser": "~2.4.0",
     "memfs": "~4.80.0",
     "rxjs": "^7.8.1",
-    "semver": "^7.5.2",
+    "semver": "^7.8.6",
     "ts-jest": "~29.4.13",
     "type-fest": "^5.3.1",
     "typescript": "~6.0.3",
