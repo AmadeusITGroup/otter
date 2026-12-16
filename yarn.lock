@@ -5680,11 +5680,11 @@ __metadata:
   linkType: hard
 
 "@capacitor/core@npm:^8.0.0":
-  version: 8.6.0
-  resolution: "@capacitor/core@npm:8.6.0"
+  version: 8.7.1
+  resolution: "@capacitor/core@npm:8.7.1"
   dependencies:
     tslib: "npm:^2.1.0"
-  checksum: 10/9547dbc9c1416c5824f8f30720294be4b436664e93fbc3721111d52e89c6f5272c1a3751401236ee92b0d3df74ddef8da9227c1bf8e5e7e1844b6fe027665597
+  checksum: 10/2dc7dcc7dadc5aeea985d3da009cba7c3895917cf867690512586654df8676f45f5318b81b1ccd09b7c82fb828abf893bc6d133adad1e375872481a2a1c846f4
   languageName: node
   linkType: hard
 
