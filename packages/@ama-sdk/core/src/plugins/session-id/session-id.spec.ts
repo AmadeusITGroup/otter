@@ -171,5 +171,74 @@ describe('Session ID Request Plugin', () => {
 
       expect(plugin.sessionId).toMatch(/^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/);
     });
+
+    describe('with a storage key prefix', () => {
+      const globalWithStorage = globalThis as { sessionStorage?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> };
+
+      beforeEach(() => {
+        const store = new Map<string, string>();
+        globalWithStorage.sessionStorage = {
+          getItem: (key: string) => store.get(key) ?? null,
+          setItem: (key: string, value: string) => store.set(key, value),
+          removeItem: (key: string) => store.delete(key)
+        };
+      });
+
+      afterEach(() => {
+        globalWithStorage.sessionStorage = undefined;
+      });
+
+      /** Loads a fresh copy of the plugin, with its own shared memory, as done by another application of the same origin (e.g. an iframe) */
+      const loadIsolatedPlugin = () => {
+        let isolatedPlugin!: typeof SessionIdRequest;
+        jest.isolateModules(() => {
+          isolatedPlugin = (require('./session-id-request') as typeof import('./session-id-request')).SessionIdRequest;
+        });
+        return isolatedPlugin;
+      };
+
+      it('should store the session ID and the request counter under the prefixed keys and keep the header name', async () => {
+        const header = uniqueHeader();
+        const plugin = new SessionIdRequest({ sessionIdHeader: header, sessionId: SUPPLIED_ID, storageKeyPrefix: 'prefix:' });
+
+        expect(await sendRequest(plugin, header)).toBe(`${SUPPLIED_ID}:0`);
+        expect((JSON.parse(sessionStorage.getItem(`prefix:${header}`) || '{}') as { id?: string }).id).toBe(SUPPLIED_ID);
+        expect(sessionStorage.getItem(`prefix:${header}-Request-Count`)).toBe('0');
+        expect(sessionStorage.getItem(header)).toBeNull();
+        expect(sessionStorage.getItem(`${header}-Request-Count`)).toBeNull();
+      });
+
+      it('should not share the session ID in memory with an instance using another prefix', () => {
+        const header = uniqueHeader();
+        const plugin = new SessionIdRequest({ sessionIdHeader: header, sessionId: SUPPLIED_ID, storageKeyPrefix: 'prefix:' });
+        const unprefixedPlugin = new SessionIdRequest(header);
+        const samePrefixPlugin = new SessionIdRequest({ sessionIdHeader: header, storageKeyPrefix: 'prefix:' });
+
+        expect(plugin.sessionId).toBe(SUPPLIED_ID);
+        expect(unprefixedPlugin.sessionId).not.toBe(SUPPLIED_ID);
+        expect(samePrefixPlugin.sessionId).toBe(SUPPLIED_ID);
+      });
+
+      it('should isolate applications sharing the same session storage with different prefixes', async () => {
+        const header = uniqueHeader();
+        const host = new (loadIsolatedPlugin())({ sessionIdHeader: header, sessionId: 'host-id' });
+        const hostIds = [await sendRequest(host, header), await sendRequest(host, header)];
+
+        const embeddedOptions = { sessionIdHeader: header, sessionId: 'embedded-id', storageKeyPrefix: 'embedded:' };
+        const embedded = new (loadIsolatedPlugin())(embeddedOptions);
+        const embeddedIds = [await sendRequest(embedded, header), await sendRequest(embedded, header), await sendRequest(embedded, header)];
+
+        hostIds.push(await sendRequest(host, header));
+
+        const reloadedEmbedded = new (loadIsolatedPlugin())(embeddedOptions);
+        embeddedIds.push(await sendRequest(reloadedEmbedded, header));
+
+        const reloadedHost = new (loadIsolatedPlugin())({ sessionIdHeader: header, sessionId: 'host-id' });
+        hostIds.push(await sendRequest(reloadedHost, header));
+
+        expect(hostIds).toEqual(['host-id:0', 'host-id:1', 'host-id:2', 'host-id:3']);
+        expect(embeddedIds).toEqual(['embedded-id:0', 'embedded-id:1', 'embedded-id:2', 'embedded-id:3']);
+      });
+    });
   });
 });

@@ -41,6 +41,23 @@ The supplied session ID:
 
 An empty string is ignored and the session ID is retrieved or generated as usual.
 
+### Storage key prefix
+
+The session ID and the **REQUEST_ID** counter are stored in memory and in the session storage under keys based on the header name:
+`<header>` and `<header>-Request-Count`.
+
+When several applications share the same session storage and send the same header with their own session ID, for instance a host
+application and a same-origin iframe, give each of them a dedicated `storageKeyPrefix` so that they do not override each other's
+session ID and counter:
+
+```typescript
+const plugin = new SessionIdRequest({ sessionId: moduleSessionId, storageKeyPrefix: 'my-module:' });
+// Header: Ama-Client-Ref: <moduleSessionId>:<REQUEST_ID>
+// Storage keys: my-module:Ama-Client-Ref and my-module:Ama-Client-Ref-Request-Count
+```
+
+The prefix only changes the storage keys, the header name is unchanged. Instances sharing the same session ID and counter must use the same prefix.
+
 ### Type of plugins
 
 - Request plugin: [SessionIdRequest](./session-id-request.ts)
