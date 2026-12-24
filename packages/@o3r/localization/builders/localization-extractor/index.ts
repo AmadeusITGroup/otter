@@ -217,10 +217,9 @@ export default createBuilder(createBuilderWithMetricsIfInstalled<LocalizationExt
 
     // Exit on watcher failure
     return new Promise<BuilderOutput>((_resolve, reject) => {
-      // TODO remove cast after https://github.com/paulmillr/chokidar/issues/1392
-      watcher.on('error', (err) => reject(err as Error));
-      metadataWatcher.on('error', (err) => reject(err as Error));
-      tsWatcher.on('error', (err) => reject(err as Error));
+      watcher.on('error', reject);
+      metadataWatcher.on('error', reject);
+      tsWatcher.on('error', reject);
     });
   } else {
     return execute(true, { extraFiles: initialExtraLocs, libs: options.libraries });

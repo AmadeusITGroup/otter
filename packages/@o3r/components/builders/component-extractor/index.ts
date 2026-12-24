@@ -204,9 +204,7 @@ export default createBuilder(createBuilderWithMetricsIfInstalled<ComponentExtrac
 
     // Exit on watcher failure
     return new Promise<BuilderOutput>((_resolve, reject) =>
-      watcher
-        // TODO remove cast after https://github.com/paulmillr/chokidar/issues/1392
-        .on('error', (err) => reject(err as Error))
+      watcher.on('error', reject)
     );
   } else {
     return execute();
