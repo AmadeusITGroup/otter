@@ -113,14 +113,15 @@ export function createJwtFactsEncoder() {
  * ```
  * @example request public facts based on Store value
  * ```typescript
- *  const clientFactsPlugin = new ClientactsRequestPlugin<BookingPublicFacts>({
+ * import { firstValueFrom, map } from 'rxjs';
+ *
+ * const clientFactsPlugin = new ClientFactsRequestPlugin<BookingPublicFacts>({
  *   factsFactory: (request) => {
  *     if (request.basePath.includes('/order/') && request.method !== 'GET') {
- *       return store.pipe(
+ *       return firstValueFrom(store.pipe(
  *         select(selectOrderEntity),
- *         take(1),
  *         map(getFactsFromOrder)
- *       ).toPromise();
+ *       ), { defaultValue: {} });
  *     }
  *     return {};
  *   }
