@@ -37,9 +37,6 @@ import {
   PlaceholderPres,
 } from '../../components';
 import {
-  environment,
-} from '../../environments/environment.development';
-import {
   TripFactsService,
 } from '../../facts';
 
@@ -73,11 +70,7 @@ export class Placeholder implements AfterViewInit {
   }
 
   private async loadRuleSet() {
-    const path = await firstValueFrom(
-      this.dynamicContentService.getContentPathStream(
-        `${environment.production ? '' : 'assets/'}rules/rulesets.json`
-      )
-    );
+    const path = await firstValueFrom(this.dynamicContentService.getContentPathStream('assets/rules/rulesets.json'));
 
     const resultCall = await fetch(path);
     const result = await resultCall.json();
