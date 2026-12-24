@@ -45,7 +45,7 @@
     },
     "lint": {},
     "compile": {
-      "executor": "@angular-devkit/build-angular:application",
+      "executor": "@angular/build:application",
       "inputs": [
         "source",
         "^source",
