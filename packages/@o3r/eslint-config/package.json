@@ -37,7 +37,8 @@
     "build:builders": "tsc -b tsconfig.builders.json --pretty && yarn generate-cjs-manifest"
   },
   "dependencies": {
-    "@o3r/schematics": "workspace:~"
+    "@o3r/schematics": "workspace:~",
+    "eslint-plugin-sort-export-all": "~2.1.0"
   },
   "peerDependencies": {
     "@angular-devkit/core": "^22.0.0",
