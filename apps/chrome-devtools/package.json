@@ -81,7 +81,7 @@
     "jest-util": "~30.5.0",
     "jsdom": "~27.4.0",
     "jsonc-eslint-parser": "~2.4.0",
-    "lighthouse": "~13.6.0",
+    "lighthouse": "~13.9.0",
     "minimist": "^1.2.6",
     "nx": "~23.3.0",
     "playwright-lighthouse": "~4.0.0",
